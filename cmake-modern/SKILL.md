@@ -16,7 +16,7 @@ tags: [cmake, cpp, build, toolchain, compile-commands, bash]
 
 本规则只管构建系统: CMake 版本, 目标定义, 源文件发现, 编译选项, `compile_commands.json` 和构建脚本. 不定义 C++ 语言风格, 命名, 注释或静态分析规则.
 
-本 SKILL 自包含, 完整 `CMakeLists.txt`, Linux `build.sh` 和 Windows `build.ps1` 都在本文中, 不依赖同目录的其他文件.
+本 SKILL 自包含, 完整 `CMakeLists.txt`, Linux `build.sh` 和 Windows `build.ps1` 都在本文中, 不依赖同目录的其他文件. 同目录的 `build.sh`, `build.ps1` 和 `templates/CMakeLists.txt` 只是可直接复制的副本, 内容以本文为准; 修改任一侧时必须同步另一侧.
 
 ## 核心原则
 
@@ -27,7 +27,7 @@ tags: [cmake, cpp, build, toolchain, compile-commands, bash]
 5. 语言标准由项目传入, 不在模板里写死 `17` 或 `20`.
 6. 文件开头设置标准约束和 `compile_commands` 导出.
 7. 只在 Debug 配置启用编译器警告, 不污染 Release 配置.
-8. 默认按机器可用 CPU 数并行编译, 允许用 `JOBS` 覆盖.
+8. 默认按机器可用 CPU 数并行编译, 用 `-j` 或 `-Jobs` 覆盖.
 9. CMakeLists 保持短小. 不添加没有实际作用的变量, 函数, 注释和宏.
 10. 修改已有项目时, 只改必要部分, 不重排无关配置.
 
@@ -204,10 +204,11 @@ endif()
 
 ```bash
 #!/usr/bin/env bash
+
 set -euo pipefail
 
 usage() {
-  cat <<'EOF'
+    cat <<'EOF'
 Usage: ./build.sh [-b Debug|Release|RelWithDebInfo|MinSizeRel] [-s STANDARD] [-j JOBS] [-t TARGET]
 
   -b  Build type, default: Debug
@@ -224,25 +225,46 @@ JOBS="$(nproc)"
 TARGET=""
 
 while getopts ":b:s:j:t:h" opt; do
-  case "$opt" in
+    case "$opt" in
     b) BUILD_TYPE="$OPTARG" ;;
     s) CXX_STANDARD="$OPTARG" ;;
     j) JOBS="$OPTARG" ;;
     t) TARGET="$OPTARG" ;;
-    h) usage; exit 0 ;;
-    :) printf 'missing value for -%s\n' "$OPTARG" >&2; exit 2 ;;
-    \?) printf 'unknown option: -%s\n' "$OPTARG" >&2; exit 2 ;;
-  esac
+    h)
+        usage
+        exit 0
+        ;;
+    :)
+        printf 'missing value for -%s\n' "$OPTARG" >&2
+        exit 2
+        ;;
+    \?)
+        printf 'unknown option: -%s\n' "$OPTARG" >&2
+        exit 2
+        ;;
+    esac
 done
 
 case "$BUILD_TYPE" in
-  Debug|Release|RelWithDebInfo|MinSizeRel) ;;
-  *) printf 'invalid build type: %s\n' "$BUILD_TYPE" >&2; exit 2 ;;
+Debug | Release | RelWithDebInfo | MinSizeRel) ;;
+*)
+    printf 'invalid build type: %s\n' "$BUILD_TYPE" >&2
+    exit 2
+    ;;
 esac
-[[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || { printf 'invalid jobs: %s\n' "$JOBS" >&2; exit 2; }
+[[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || {
+    printf 'invalid jobs: %s\n' "$JOBS" >&2
+    exit 2
+}
 
-[[ -f CMakeLists.txt ]] || { printf 'CMakeLists.txt not found in %s\n' "$PWD" >&2; exit 2; }
-command -v cmake >/dev/null 2>&1 || { printf 'cmake not found\n' >&2; exit 2; }
+[[ -f CMakeLists.txt ]] || {
+    printf 'CMakeLists.txt not found in %s\n' "$PWD" >&2
+    exit 2
+}
+command -v cmake >/dev/null 2>&1 || {
+    printf 'cmake not found\n' >&2
+    exit 2
+}
 
 cmake_args=(-S "$PWD" -B "$PWD/build" -DCMAKE_BUILD_TYPE="$BUILD_TYPE" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON)
 [[ -n "$CXX_STANDARD" ]] && cmake_args+=("-DCMAKE_CXX_STANDARD=$CXX_STANDARD")

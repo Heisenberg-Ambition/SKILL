@@ -43,7 +43,7 @@ tags: [cpp, cpp23, clang-tidy, static-analysis, code-quality]
 - `SystemHeaders: false`, 不检查系统头.
 - `FormatStyle: file`.
 
-桌面配置中的函数和方法使用 `lower_case`, 与参考头文件 `ApplicationLifecycle.h` 一致. 本技能保留 `snake_case` 函数命名, 枚举值使用 `PascalCase` 且不加 `k`, 私有成员保留尾随 `_`.
+命名基线: 函数和方法 `snake_case`, 类型和枚举值 `PascalCase`, 常量 `k` 加 `PascalCase`, 私有成员 `snake_case` 加尾随 `_`. 项目现有代码采用其他风格时, 以项目为准, 并同步改 CheckOptions 中对应的 Case 值.
 
 ## 前置条件
 
@@ -246,7 +246,7 @@ CheckOptions:
 | 类型别名 | `CamelCase` |
 | 宏 | `UPPER_CASE` |
 
-宏的项目前缀无法由该命名选项强制, 由核心规则和代码审查保证. `modernize-use-auto` 的建议只用于类型已明显的局部变量, 公共接口仍写明确类型. `modernize-use-emplace` 只在就地构造语义清楚时接受, 已有对象时 `push_back` 更清晰. `modernize-use-string-view` 的建议必须复核借用生命周期.
+宏的项目前缀无法由该命名选项强制, 由项目命名规范和代码审查保证. `modernize-use-auto` 的建议只用于类型已明显的局部变量, 公共接口仍写明确类型. `modernize-use-emplace` 只在就地构造语义清楚时接受, 已有对象时 `push_back` 更清晰. `modernize-use-string-view` 的建议必须复核借用生命周期.
 
 `modernize-avoid-c-arrays` 在 C ABI 或系统接口边界可能误报. 这类位置保留数组并用局部注释说明边界, 不为消除警告改成不兼容的容器类型.
 

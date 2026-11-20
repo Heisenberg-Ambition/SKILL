@@ -23,7 +23,7 @@ tags: [naming, conventions, cpp, python, powershell, shell, typescript, csharp, 
 3. 本文件的跨语言通用原则.
 4. 个人偏好.
 
-C++ 部分以项目参考头文件 `ApplicationLifecycle.h` 为准. 该风格与 Google C++ Style 的命名部分存在有意差异: 文件使用 `PascalCase`, 方法和函数使用 `snake_case`, 枚举值使用 `PascalCase` 而不是 `k` 前缀.
+C++ 部分采用下方 C++ 命名规则中的项目风格. 该风格与 Google C++ Style 的命名部分存在有意差异: 文件使用 `PascalCase`, 方法和函数使用 `snake_case`, 枚举值使用 `PascalCase` 而不是 `k` 前缀. 项目现有代码采用其他风格时, 以现有代码为准.
 
 修改已有文件时优先保持局部一致, 不把无关代码批量改名. 新模块和新文件使用本规则. 引用标准库, 系统 API 或第三方库的名称时保留原始拼写.
 
@@ -196,7 +196,7 @@ C# 的 `I` 接口前缀, Python 的 `_` 可见性约定和 C++ 的成员尾随 `
 - 接口不加 `I` 前缀. 使用 `ApplicationComponent`, 不用 `IApplicationComponent`.
 - 不添加 `C` 类前缀, `m_` 成员前缀或类型前缀.
 - 私有成员尾随 `_` 只用于成员, 不用于局部变量.
-- 自由函数和成员函数都以动词开头, 访问器和谓词除外.
+- 自由函数和成员函数优先以动词开头; 返回状态或属性的查询函数可以用名词短语, 例如 `failed_start_component()`. 访问器和谓词不受此限.
 - 回调成员使用 `on_started_`; 回调参数使用 `on_started`.
 - 异步 API 使用 `start_async` / `stop_async`, 不把线程实现写进名字.
 - 工厂函数使用 `create_application` 或 `make_application`, 同一项目只选一种.
@@ -476,7 +476,7 @@ bool is_running() const noexcept;
 - [ ] 没有只靠大小写区分的名字.
 - [ ] 文件名与主类型或主职责一致.
 - [ ] 测试名描述行为和预期.
-- [ ] C++ 文件名, `snake_case` 方法与 `PascalCase` 枚举值符合 `ApplicationLifecycle.h` 参考风格.
+- [ ] C++ 文件名, `snake_case` 方法与 `PascalCase` 枚举值符合上述 C++ 规则表.
 - [ ] Python 使用 PEP 8 的 `snake_case` 和 `CapWords`.
 - [ ] Shell 函数和局部变量使用 `snake_case`, 常量和环境变量使用 `UPPER_SNAKE_CASE`.
 - [ ] PowerShell 函数使用 approved `Verb-Noun`, 参数使用 `PascalCase`.
