@@ -18,6 +18,7 @@ AI 写 C++ 的问题不是不会写, 而是每次写的都不一样: 这个文�
 - [技能清单](#技能清单)
 - [规则怎么配合](#规则怎么配合)
 - [目录结构](#目录结构)
+- [配置文件](#配置文件)
 - [设计原则](#设计原则)
 - [常见用法](#常见用法)
 - [维护约定](#维护约定)
@@ -67,14 +68,14 @@ cp -r cpp-style-guide naming-conventions comment-conventions ~/.workbuddy/skills
 | [`clang-tidy-cpp23`](clang-tidy-cpp23/SKILL.md) | C++23 的 `.clang-tidy` 基线, 不假设 C++26 | 新项目, 新工具链 |
 | [`cmake-modern`](cmake-modern/SKILL.md) | CMake 写法, 源文件自动发现, `compile_commands.json`, 构建脚本 | 新建或整理构建系统 |
 
-另有一份 [`全局配置/WorkBuddy.md`](全局配置/WorkBuddy.md), 是跨语言的行为约定: 版本以项目为准, 半角标点, 联网核对时效信息, 最小改动, 验证纪律. 它不是技能, 需要放到 WorkBuddy 加载全局配置的位置才生效.
+另有一份 [`workbuddy-global/SKILL.md`](workbuddy-global/SKILL.md), 是跨语言的行为约定: 版本以项目为准, 半角标点, 联网核对时效信息, 最小改动, 验证纪律. 它面向所有任务, 不属于 C++ 专用规则.
 
 ## 规则怎么配合
 
 这是概念上的优先级, 不是文件依赖. 每个技能都能单独安装, 装上哪个用哪个.
 
 ```
-全局配置 WorkBuddy.md          跨语言行为, 版本策略, 输出规范
+workbuddy-global              跨语言行为, 版本策略, 输出规范
         │
         └── cpp-style-guide    C++ 代码应该长什么样
                 ├── naming-conventions    叫什么
@@ -97,8 +98,11 @@ cp -r cpp-style-guide naming-conventions comment-conventions ~/.workbuddy/skills
 
 ```
 SKILL/
-├── 全局配置/
-│   └── WorkBuddy.md
+├── .clang-tidy
+├── .clangd
+├── CPPLINT.cfg
+├── workbuddy-global/
+│   └── SKILL.md
 ├── cpp-style-guide/
 │   └── SKILL.md
 ├── naming-conventions/
@@ -121,6 +125,24 @@ SKILL/
 ```
 
 每个 `SKILL.md` 都是完整可读的正文, 不靠外部文件补全. `cmake-modern` 下那几个脚本是 `SKILL.md` 内嵌内容的可直接复制副本.
+
+## 配置文件
+
+仓库根目录放了三份工具配置, 内容和技能里的规则一致, 可以直接复制到 C++ 项目里用.
+
+| 文件 | 作用 | 要点 |
+| --- | --- | --- |
+| `.clang-tidy` | 静态检查基线 | 与三份 clang-tidy 技能同源, 只启用 C++11 起都成立的检查 |
+| `.clangd` | clangd 语言服务 | 只指向 `build/compile_commands.json`, 标准, 宏和 include 路径都由构建决定 |
+| `CPPLINT.cfg` | cpplint 设置 | 列宽跟随 `.clang-format`, 关掉与注释标记和布局冲突的检查 |
+
+`.clang-tidy` 里没有 `-std=`. 命名规则直接写在 `CheckOptions`: 函数和方法 `snake_case`, 类型和枚举值 `PascalCase`, 常量 `k` 前缀, 私有成员尾随 `_`. 项目确定用 C++17 或 C++23 时, 只替换 `modernize-*` 那一段, 其余不用动. 它也强制大括号, 但 `WarningsAsErrors` 为空, 只报告不拦构建.
+
+`.clang-tidy` 的 `FormatStyle: file` 会读取根目录的 `.clang-format`. 用之前确认这个文件存在, 没有时会退回 LLVM 默认风格.
+
+`CPPLINT.cfg` 故意关掉了 `whitespace/comments` 和几条布局检查. `//*`, `//~` 这类标记会被 cpplint 判成注释缺空格, 而缩进和大括号换行由 `.clang-format` 统一管, 不该让 linter 再判一遍.
+
+`HeaderFilterRegex` 默认只覆盖 `src`, `include`, `tests`. 项目目录结构不同时按实际路径改, 否则头文件不会被检查.
 
 ## 设计原则
 
@@ -188,7 +210,7 @@ clang-tidy -p build --config-file=.clang-tidy src/ApplicationLifecycle.cc
 - 新增技能放在独立目录, 一个目录一个 `SKILL.md`, frontmatter 至少包含 `name` 和 `description`.
 - `description` 写清"做什么"和"什么时候用", 这是技能被自动选中的唯一依据.
 - 技能之间不写相对路径, 不点名其他技能. 要表达"项目已有规范优先", 就写"项目现有规范优先".
-- C++ 命名改动要同时改三处: `cpp-style-guide` 第 10 节, `naming-conventions` 的 C++ 表, 三份 clang-tidy 的 `readability-identifier-naming` 配置.
+- C++ 命名改动要同时改四处: `cpp-style-guide` 第 10 节, `naming-conventions` 的 C++ 表, 三份 clang-tidy 的 `readability-identifier-naming` 配置, 以及根目录的 `.clang-tidy`.
 - 改 clang-tidy 检查集后跑一遍 `--verify-config`, 再用一段样例代码确认告警符合预期.
 - 文档统一用半角标点, 标点后留一个空格.
 

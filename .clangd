@@ -1,0 +1,4 @@
+# The language standard and include paths come from the build system.
+# Generate compile_commands.json first: cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+CompileFlags:
+  CompilationDatabase: build
