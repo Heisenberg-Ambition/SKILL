@@ -32,13 +32,13 @@ AI 写 C++ 的问题不是不会写, 而是每次写的都不一样: 这个文�
 - **跨语言命名和注释**. C++, Python, Shell, PowerShell, Lua, JS/TS, C#, Java, Go, Rust 都有对应规则, 且以各语言官方约定为准, 不把 C++ 风格生搬硬套.
 - **只报告, 不自动改**. clang-tidy 配置不启用 `--fix`, 每条建议由人判断.
 - **自包含**. 每个技能不引用其他技能, 不写相对路径, 单独复制走也能用.
-- **构建脚本按平台分开**. Linux 用 `build.sh`, Windows 用 `build.ps1`, 不在一个脚本里堆平台判断.
+- **构建脚本按平台分开**. Linux 用 `build.sh` 构建、`run.sh` 运行, Windows 用 `build.ps1`, 不在一个脚本里堆平台判断.
 
 ## 快速开始
 
 把需要的技能目录复制到 WorkBuddy 的用户级技能目录.
 
-> 环境要求: clang-tidy 18+, C++23 配置需要 20+; 附带构建脚本需要 CMake 3.13+, `CMakeLists.txt` 模板本身兼容 3.10.
+> 环境要求: clang-tidy 18+, C++23 配置需要 20+; 附带的模板和构建脚本需要 CMake 3.13+, 实际项目还须满足所选语言标准的工具链要求.
 
 Windows (PowerShell):
 
@@ -109,6 +109,7 @@ SKILL/
 └── cmake-modern/
     ├── SKILL.md
     ├── build.sh
+    ├── run.sh
     ├── build.ps1
     └── templates/
         └── CMakeLists.txt
@@ -189,6 +190,7 @@ clang-tidy -p build --config-file=.clang-tidy src/ApplicationLifecycle.cc
 
 ```bash
 ./build.sh -b Release -s 17 -j 8
+./run.sh -b Release
 ```
 
 ```powershell
