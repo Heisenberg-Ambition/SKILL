@@ -60,7 +60,7 @@ cp -r cpp-style-guide naming-conventions comment-conventions ~/.workbuddy/skills
 
 | 技能 | 管什么 | 适用场景 |
 | --- | --- | --- |
-| [`cpp-style-guide`](cpp-style-guide/SKILL.md) | C++ 代码规则主体: 所有权, RAII, 类设计, 并发, 错误处理, 命名, 注释, 格式 | 写, 改, 审任何 C++ 代码 |
+| [`cpp-style-guide`](cpp-style-guide/SKILL.md) | C++ 代码规则主体: 所有权, RAII, 类设计, 并发, 错误处理, 注释, 格式 | 写, 改, 审任何 C++ 代码 |
 | [`naming-conventions`](naming-conventions/SKILL.md) | 文件, 类型, 变量, 函数, 常量, 测试的命名 | 起名, 改名, 统一风格 |
 | [`comment-conventions`](comment-conventions/SKILL.md) | 注释写什么, 写在哪, 用什么标记, 文档注释格式 | 加注释, 清理噪声注释 |
 | [`clang-tidy-cpp11`](clang-tidy-cpp11/SKILL.md) | C++11 的 `.clang-tidy` 基线, 禁止 C++14 及以上建议 | 老项目, 嵌入式, 旧工具链 |
@@ -72,17 +72,7 @@ cp -r cpp-style-guide naming-conventions comment-conventions ~/.workbuddy/skills
 
 ## 规则怎么配合
 
-这是概念上的优先级, 不是文件依赖. 每个技能都能单独安装, 装上哪个用哪个.
-
-```
-workbuddy-global              跨语言行为, 版本策略, 输出规范
-        │
-        └── cpp-style-guide    C++ 代码应该长什么样
-                ├── naming-conventions    叫什么
-                ├── comment-conventions   怎么注释
-                ├── clang-tidy-*          怎么检查
-                └── cmake-modern          怎么构建
-```
+每个技能可单独复制和使用. 写代码、起名、写注释、静态检查和构建各有对应的技能, 可以按任务组合.
 
 冲突时的顺序:
 
@@ -150,7 +140,7 @@ SKILL/
 
 **检查集用手写白名单.** `modernize-*` 只逐项启用, 不用整套. 整套一开, clang-tidy 会建议 `make_unique`, `string_view`, `ranges`, 而项目可能还在 C++11.
 
-**风格重复是刻意的.** 命名规则在 `cpp-style-guide` 和 `naming-conventions` 里各有一份, 因为要求每个技能能单独加载. 两份内容已对齐, 改的时候要同步.
+**命名规则独立维护.** 文件和标识符的命名集中在 `naming-conventions`. 单独使用 C++ 风格指南或静态检查技能时, 直接沿用目标项目已有的命名.
 
 **不给警告开绿灯.** 高噪声检查显式关闭, 而不是靠满屏 `// NOLINT` 压下去.
 
@@ -210,7 +200,7 @@ clang-tidy -p build --config-file=.clang-tidy src/ApplicationLifecycle.cc
 - 新增技能放在独立目录, 一个目录一个 `SKILL.md`, frontmatter 至少包含 `name` 和 `description`.
 - `description` 写清"做什么"和"什么时候用", 这是技能被自动选中的唯一依据.
 - 技能之间不写相对路径, 不点名其他技能. 要表达"项目已有规范优先", 就写"项目现有规范优先".
-- C++ 命名改动要同时改四处: `cpp-style-guide` 第 10 节, `naming-conventions` 的 C++ 表, 三份 clang-tidy 的 `readability-identifier-naming` 配置, 以及根目录的 `.clang-tidy`.
+- C++ 命名改动在 `naming-conventions` 的 C++ 表中维护. 根目录的独立工具配置若用于执行这些规则, 再核对其对应选项.
 - 改 clang-tidy 检查集后跑一遍 `--verify-config`, 再用一段样例代码确认告警符合预期.
 - 文档统一用半角标点, 标点后留一个空格.
 

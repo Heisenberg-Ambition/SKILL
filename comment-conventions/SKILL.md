@@ -5,8 +5,9 @@ description: >
   PowerShell, JavaScript/TypeScript, C#, Java, Go, and Rust. Use when adding
   file headers, explanations, category markers, TODOs, or API documentation
   comments. Prefer a few high-value comments over line-by-line narration.
-version: 1.0.0
-tags: [comments, documentation, code-review, cpp, python, lua, powershell, shell]
+metadata:
+  version: "1.0.0"
+  tags: "comments, documentation, code-review, cpp, python, lua, powershell, shell"
 ---
 
 # 跨语言注释规则
@@ -17,18 +18,18 @@ tags: [comments, documentation, code-review, cpp, python, lua, powershell, shell
 
 优先级:
 
-1. 项目已有注释风格和文档工具.
-2. 本文件的标记, 位置和内容规则.
-3. 语言官方注释规范.
+1. 语言语法、编译器指令及文档工具要求的位置和拼写.
+2. 项目已有的注释风格.
+3. 本文件提供的默认标记、位置和内容规则.
 4. 个人偏好.
 
-本规则比 Google C++ 和 PEP 8 更严格: 解释性注释统一放在被注释代码的上一行, 不写行尾注释. 工具指令和作用域收尾标签是例外.
+本规则比 Google C++ 和 PEP 8 更严格: 解释性注释统一放在被注释代码的上一行, 不写行尾注释. 文档字符串、工具指令和作用域收尾标签按各自语法放置.
 
 ## 文件开头
 
-文件开头可以简述作用, 但必须短. 优先一到两行, 说明这个文件为什么存在, 不写功能清单, 不写修改历史.
+文件开头可以简述作用, 但必须短. 优先一到两行, 说明这个文件为什么存在, 说明职责和边界. 法律要求和生成器写入的声明按原样保留.
 
-顺序:
+工具未指定位置时可按以下顺序排列. 已生成文件应通过生成器修改. Python 模块 docstring 位于模块首条语句, 函数和类的 docstring 位于各自函数体或类体的首条语句.
 
 1. shebang, 编码声明或工具必需指令.
 2. 法律或许可证声明.
@@ -126,7 +127,7 @@ C 系语言包括 C, C++, C#, Java, JavaScript, TypeScript 和 Go.
 - `//*`, `//~`, `//!` 只用于对应类别, 不用于普通说明.
 - 符号后必须跟大写标签和冒号, 例如 `//* INVARIANT: ...`.
 - 不使用 `//******` 这类装饰线.
-- Python, Shell 和 PowerShell 的 `#!` 在首行是 shebang, 不作为普通标记. 风险统一写 `# WARNING:`.
+- 可执行脚本首行的 `#!` 可由操作系统解释为 shebang, 不作为普通标记. 风险统一写 `# WARNING:`.
 - Rust 的 `//!` 是内层文档注释, C++ Doxygen 也可能把 `//!` 当文档. 这两类文件用 `// WARNING:` 表示风险, 不用 `//!` 标记.
 - Lua 的 `--!` 没有统一文档含义, 风险统一写 `-- WARNING:`.
 - 标签使用英文大写, 保持可搜索: `INVARIANT`, `PERF`, `SUBTLE`, `WARNING`, `SAFETY`, `TODO`, `FIXME`, `HACK`.
@@ -194,11 +195,12 @@ Rust 或 Doxygen 项目写成:
 
 `// SAFETY:`
 
-Rust unsafe 块必须说明为什么满足安全前置条件. 其他语言涉及 FFI, 裸内存或未检查边界时使用 `//! SAFETY:`.
+Rust unsafe 块必须说明为什么满足安全前置条件. 涉及 FFI 或底层内存时, 用该语言普通注释前缀加 `SAFETY:` 写出实际保证. C++ 和 Rust 均可用 `// SAFETY:`.
 
 ```rust
-// SAFETY: index is checked against len immediately above.
-let value = unsafe { *buffer.get_unchecked(index) };
+assert!(index < buffer.len());
+// SAFETY: the check above establishes the bound for this immutable slice.
+let value = unsafe { buffer.get_unchecked(index) };
 ```
 
 `// TODO(...)`
@@ -232,7 +234,7 @@ let value = unsafe { *buffer.get_unchecked(index) };
 - 注释和代码之间不留空行.
 - 多行表达式在表达式上方说明, 不塞进参数列表或运算符之间.
 - `switch` 分支说明放在 `case` 标签上一行.
-- 文档注释紧贴声明, 中间不留空行.
+- 声明前的文档注释紧贴声明. Python docstring 按语言规则放在声明体内.
 - 公共 API 文档放在声明处. 实现文件只在实现有特殊技巧时补充.
 - 同一段代码只放一个注释块, 不重复说明.
 - 注释不跨越多层嵌套结构. 需要解释整个块时放在块入口上方.
@@ -291,7 +293,7 @@ C 系语言的 `/* ... */` 不用于普通解释. 只在以下情况使用:
 - 语言文档工具明确要求块注释, 例如 Javadoc 的 `/** ... */`.
 - 临时禁用代码. C++ 优先使用 `#if 0` / `#endif`, 不用大段注释包代码.
 
-Python 的 `"""..."""` 是 docstring, 不是普通多行注释. 普通多行说明使用每行 `#`.
+Python 三引号表示字符串字面量. 位于模块、类或函数体首条语句的字符串字面量才作为该对象的 docstring. 普通多行说明使用每行 `#`.
 
 Lua 的 `--[[ ... ]]` 只用于临时禁用或工具要求的块, 普通说明使用每行 `--`.
 
@@ -329,7 +331,7 @@ PowerShell 的 `<# ... #>` 用于 comment-based help 或临时禁用, 普通说�
 - `TODO(owner):` 后续动作, 或 `TODO(#issue):` 追踪项.
 - `FIXME(owner):` 已知缺陷, 写触发条件和影响.
 - `HACK(issue):` 临时绕过, 写原因和移除条件.
-- 没有负责人, issue 或明确完成条件的 TODO 不进入公共代码.
+- TODO 写明负责人或追踪项, 并说明完成动作或验收条件.
 - 一个 TODO 只描述一件事.
 - TODO 放在受影响代码的上一行. 全局债务放文件顶部或 issue, 不散落.
 - 完成后删除对应注释, 不留下 `DONE` 历史.
@@ -374,7 +376,7 @@ PowerShell 的 `<# ... #>` 用于 comment-based help 或临时禁用, 普通说�
 - [ ] 标记是否可搜索, 没有装饰性符号.
 - [ ] 多行普通注释是否使用连续单行注释.
 - [ ] 文档注释是否使用语言原生格式.
-- [ ] 注释是否位于代码上一行, 缩进一致.
+- [ ] 解释性注释是否位于相关代码上方且缩进一致, 文档注释及工具指令是否位于其规定位置.
 - [ ] 是否避免了行尾注释, 工具指令和收尾标签例外.
 - [ ] TODO, FIXME, HACK 是否有负责人或追踪项.
 - [ ] 注释是否与代码同步, 没有过期信息.

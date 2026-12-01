@@ -5,9 +5,10 @@ description: >
   constants, tests, and modules across C++, Python, shell, PowerShell,
   JavaScript/TypeScript, C#, Java, Go, and Rust. Use when naming new code,
   reviewing identifiers, or renaming symbols and files. Project conventions and
-  the C++ reference profile take precedence over generic rules.
-version: 1.0.0
-tags: [naming, conventions, cpp, python, powershell, shell, typescript, csharp, java, go, rust]
+  language-specific rules take precedence over generic examples.
+metadata:
+  version: "1.0.0"
+  tags: "naming, conventions, cpp, python, powershell, shell, typescript, csharp, java, go, rust"
 ---
 
 # 跨语言命名规则
@@ -25,7 +26,7 @@ tags: [naming, conventions, cpp, python, powershell, shell, typescript, csharp, 
 
 C++ 部分采用下方 C++ 命名规则中的项目风格. 该风格与 Google C++ Style 的命名部分存在有意差异: 文件使用 `PascalCase`, 方法和函数使用 `snake_case`, 枚举值使用 `PascalCase` 而不是 `k` 前缀. 项目现有代码采用其他风格时, 以现有代码为准.
 
-修改已有文件时优先保持局部一致, 不把无关代码批量改名. 新模块和新文件使用本规则. 引用标准库, 系统 API 或第三方库的名称时保留原始拼写.
+修改已有文件时优先保持局部一致, 不把无关代码批量改名. 新模块和新文件也优先采用所属项目的既有约定. 引用标准库, 系统 API 或第三方库的名称时保留原始拼写.
 
 ## 跨语言通用原则
 
@@ -68,7 +69,7 @@ C++ 部分采用下方 C++ 命名规则中的项目风格. 该风格与 Google C
 - 谓词使用 `is_`, `has_`, `can_`, `should_` 或对应驼峰形式.
 - 事件处理器使用 `handle_` / `handleX`; 事件回调用 `on_` / `onX`.
 
-语言已有强制前缀时服从语言, 例如 C# 接口的 `I` 前缀和 PowerShell 的 `Verb-Noun`.
+语言或生态已有命名惯例时优先遵循, 例如 C# 接口的 `I` 前缀和 PowerShell 的 `Verb-Noun`.
 
 ### 6. 单复数必须表达结构
 
@@ -89,7 +90,7 @@ C# 的 `I` 接口前缀, Python 的 `_` 可见性约定和 C++ 的成员尾随 `
 
 ### 8. 单位写进名字
 
-数值带单位时必须写单位, 避免含义不明的 `timeout`, `size`, `delay`.
+裸数值的单位应体现在名字里. 类型已表达单位时可用语义名, 例如 `std::chrono::milliseconds timeout`.
 
 - `timeout_ms`, `size_bytes`, `delay_seconds`, `angle_degrees`.
 - 同一项目统一基本单位. 不混用秒和毫秒.
@@ -115,14 +116,14 @@ C# 的 `I` 接口前缀, Python 的 `_` 可见性约定和 C++ 的成员尾随 `
 
 ### 11. 不靠大小写区分名字
 
-外部可见 API 不允许只靠大小写区分两个名字. PowerShell, Windows 文件系统, C# 和部分工具链可能大小写不敏感. 禁止 `userId` 和 `userID` 同时存在.
+外部可见 API 不允许只靠大小写区分两个名字. C# 标识符区分大小写, 但跨语言调用方可能不区分. PowerShell 变量和许多 Windows 文件系统环境也不区分大小写. 禁止 `userId` 和 `userID` 同时存在.
 
 ### 12. 文件与主职责一致
 
 文件名表达主要类型或主要职责, 不使用 `utils`, `helpers`, `misc`, `stuff` 作为唯一名称.
 
 - 文件名使用 ASCII, 不使用空格和不符合语言约定的标点.
-- 一个文件有主类型时, 文件名与主类型一致.
+- 按语言规则从主类型或职责派生文件名, 例如 Python 类 `HttpClient` 可放在 `http_client.py`.
 - 测试文件使用语言标准测试后缀.
 - 文件名不写作者, 日期, 版本号, `new`, `old`, `final`, `copy`.
 - 改名文件时同步修改导入, 构建脚本, 文档和测试.
@@ -148,7 +149,7 @@ C# 的 `I` 接口前缀, Python 的 `_` 可见性约定和 C++ 的成员尾随 `
 
 ## C++ 命名规则
 
-参考头文件体现的项目风格:
+项目未指定 C++ 命名方式时, 使用以下默认示例:
 
 - 文件: `ApplicationLifecycle.h`.
 - 命名空间: `atlas::bootstrap`.
@@ -184,15 +185,16 @@ C# 的 `I` 接口前缀, Python 的 `_` 可见性约定和 C++ 的成员尾随 `
 | 修改器 | `set_` 加属性名 | `set_state`, `set_name` |
 | 布尔谓词 | `is_` / `has_` / `can_` / `should_` | `is_running`, `has_components` |
 | 局部变量 | `snake_case` | `failed_component` |
-| 函数参数 | `snake_case` | `component_count` |
-| 私有数据成员 | `snake_case` 加 `_` | `components_`, `state_` |
-| public struct 字段 | `snake_case`, 不加 `_` | `user_name` |
+| 函数参数 (含只读参数) | `snake_case` | `component_count` |
+| 私有非静态数据成员 (含只读成员) | `snake_case` 加 `_` | `components_`, `state_` |
+| 公有和受保护的非静态数据成员 | `snake_case`, 不加 `_` | `user_name` |
 | 全局常量 | `k` 加 `PascalCase` | `kMaxRetryCount` |
-| 局部常量 | `k` 加 `PascalCase` | `kBufferSize` |
+| 局部具名常量和类静态常量 | `k` 加 `PascalCase` | `kBufferSize` |
 | 宏 | `UPPER_SNAKE_CASE`, 带项目前缀 | `ATLAS_MAX_COMPONENTS` |
 
 补充约束:
 
+- C++ 标识符避开双下划线、下划线紧跟大写字母的拼写, 以及全局命名空间中以下划线开头的名字.
 - 接口不加 `I` 前缀. 使用 `ApplicationComponent`, 不用 `IApplicationComponent`.
 - 不添加 `C` 类前缀, `m_` 成员前缀或类型前缀.
 - 私有成员尾随 `_` 只用于成员, 不用于局部变量.
@@ -310,7 +312,7 @@ bool is_running() const noexcept;
 | 函数/方法/变量/参数 | `lowerCamelCase` | `startApplication`, `failedComponent` |
 | 全局常量 | `CONSTANT_CASE` | `MAX_RETRY_COUNT` |
 | 枚举值 | `CONSTANT_CASE` | `ApplicationState.RUNNING` |
-| 私有成员 | 使用 `private`, 不加 `_` | `private state` |
+| 私有字段 | 按所需可见性使用语言提供的语法 | `#state`, TypeScript 的 `private state` |
 | 泛型参数 | `T` 或 `UpperCamelCase` | `T`, `ValueT` |
 | 测试 | `*.test.ts` / `*.spec.ts` | `application-lifecycle.test.ts` |
 
@@ -320,7 +322,7 @@ bool is_running() const noexcept;
 - React 组件和 hooks 使用生态约定: 组件 `PascalCase`, hooks `useXxx`, 事件处理器 `handleXxx`, props 回调 `onXxx`.
 - 不使用 `$` 前缀, 除非项目使用 Observable 约定.
 - 文件名遵循项目既有风格. 新项目默认 kebab-case, 同一目录不混用 kebab-case, snake_case 和 PascalCase.
-- 不使用 `#private` 字段名风格, 使用 TypeScript `private`.
+- JavaScript 私有字段写作 `#state`. TypeScript 的 `private state` 提供编译期访问检查, 需要运行时私有性时使用 `#state`.
 - 未使用参数可用 `_` 前缀, 尾部未使用参数直接省略.
 
 ### C#
@@ -470,7 +472,7 @@ bool is_running() const noexcept;
 - [ ] 同一概念全仓库使用同一个词.
 - [ ] 布尔值使用肯定语义和 `is` / `has` / `can` / `should`.
 - [ ] 集合是复数, 标量是单数, 映射名表达键值关系.
-- [ ] 数值名称带单位.
+- [ ] 裸数值的单位是否明确, 或已由类型表达.
 - [ ] 缩写是公认缩写, 大小写符合语言规则.
 - [ ] 公共 API 没有 `l`, `O`, `I` 这类易混淆单字符名.
 - [ ] 没有只靠大小写区分的名字.
