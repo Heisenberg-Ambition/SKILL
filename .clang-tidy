@@ -1,17 +1,19 @@
-# Baseline for any standard from C++11 on. Every check below is valid in C++11.
-# A project on a newer standard may add the matching modernize checks.
+# C++11 基线. 只报告问题, 不自动应用修复.
 InheritParentConfig: false
 Checks: >-
   -*,
   clang-analyzer-*,
   bugprone-*,
-  performance-*,
-  readability-*,
-  misc-*,
+  performance-for-range-copy,
+  performance-move-const-arg,
+  performance-unnecessary-copy-initialization,
+  performance-unnecessary-value-param,
+  readability-braces-around-statements,
+  google-build-namespaces,
+  misc-throw-by-value-catch-by-reference,
 
   google-build-using-namespace,
   google-explicit-constructor,
-  google-runtime-int,
   google-readability-casting,
   cppcoreguidelines-slicing,
 
@@ -44,35 +46,11 @@ Checks: >-
 
   -bugprone-easily-swappable-parameters,
   -bugprone-implicit-widening-of-multiplication-result,
-  -bugprone-invalid-enum-default-initialization,
+  -bugprone-invalid-enum-default-initialization*,
   -bugprone-narrowing-conversions,
-  -bugprone-signed-bitwise,
+  -bugprone-signed-bitwise*,
   -bugprone-switch-missing-default-case,
-  -bugprone-unchecked-optional-access,
-
-  -performance-enum-size,
-  -performance-no-int-to-ptr,
-
-  -readability-avoid-nested-conditional-operator,
-  -readability-avoid-unconditional-preprocessor-if,
-  -readability-container-contains,
-  -readability-function-cognitive-complexity,
-  -readability-identifier-length,
-  -readability-implicit-bool-conversion,
-  -readability-magic-numbers,
-  -readability-math-missing-parentheses,
-  -readability-redundant-parentheses,
-  -readability-suspicious-call-argument,
-  -readability-trailing-comma,
-  -readability-uppercase-literal-suffix,
-  -readability-use-concise-preprocessor-directives,
-
-  -misc-confusable-identifiers,
-  -misc-include-cleaner,
-  -misc-non-private-member-variables-in-classes,
-  -misc-override-with-different-visibility,
-  -misc-use-anonymous-namespace,
-  -misc-use-internal-linkage
+  -bugprone-unchecked-optional-access
 
 WarningsAsErrors: ''
 HeaderFilterRegex: '(^|[/\\])(src|include|tests)[/\\]'
@@ -87,58 +65,3 @@ CheckOptions:
     value: 'false'
   - key: modernize-use-nullptr.NullMacros
     value: 'NULL'
-
-  - key: readability-identifier-naming.NamespaceCase
-    value: lower_case
-  - key: readability-identifier-naming.ClassCase
-    value: CamelCase
-  - key: readability-identifier-naming.StructCase
-    value: CamelCase
-  - key: readability-identifier-naming.UnionCase
-    value: CamelCase
-  - key: readability-identifier-naming.EnumCase
-    value: CamelCase
-  - key: readability-identifier-naming.EnumConstantCase
-    value: CamelCase
-  - key: readability-identifier-naming.FunctionCase
-    value: lower_case
-  - key: readability-identifier-naming.MethodCase
-    value: lower_case
-  - key: readability-identifier-naming.VariableCase
-    value: lower_case
-  - key: readability-identifier-naming.GlobalVariableCase
-    value: lower_case
-  - key: readability-identifier-naming.ParameterCase
-    value: lower_case
-  - key: readability-identifier-naming.PrivateMemberCase
-    value: lower_case
-  - key: readability-identifier-naming.PrivateMemberSuffix
-    value: '_'
-  - key: readability-identifier-naming.PublicMemberCase
-    value: lower_case
-  - key: readability-identifier-naming.ProtectedMemberCase
-    value: lower_case
-  - key: readability-identifier-naming.ConstantParameterCase
-    value: lower_case
-  - key: readability-identifier-naming.LocalConstantCase
-    value: CamelCase
-  - key: readability-identifier-naming.LocalConstantPrefix
-    value: 'k'
-  - key: readability-identifier-naming.GlobalConstantCase
-    value: CamelCase
-  - key: readability-identifier-naming.GlobalConstantPrefix
-    value: 'k'
-  - key: readability-identifier-naming.StaticConstantCase
-    value: CamelCase
-  - key: readability-identifier-naming.StaticConstantPrefix
-    value: 'k'
-  - key: readability-identifier-naming.ClassConstantCase
-    value: CamelCase
-  - key: readability-identifier-naming.ClassConstantPrefix
-    value: 'k'
-  - key: readability-identifier-naming.TypeAliasCase
-    value: CamelCase
-  - key: readability-identifier-naming.TypedefCase
-    value: CamelCase
-  - key: readability-identifier-naming.MacroDefinitionCase
-    value: UPPER_CASE

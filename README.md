@@ -90,6 +90,7 @@ cp -r cpp-style-guide naming-conventions comment-conventions ~/.workbuddy/skills
 
 ```
 SKILL/
+├── .clang-format
 ├── .clang-tidy
 ├── .clangd
 ├── CPPLINT.cfg
@@ -121,15 +122,16 @@ SKILL/
 
 ## 配置文件
 
-仓库根目录放了三份工具配置, 内容和技能里的规则一致, 可以直接复制到 C++ 项目里用.
+仓库根目录放了四份工具配置, 内容和技能里的规则一致, 可以直接复制到 C++ 项目里用.
 
 | 文件 | 作用 | 要点 |
 | --- | --- | --- |
-| `.clang-tidy` | 静态检查基线 | 与三份 clang-tidy 技能同源, 只启用 C++11 起都成立的检查 |
+| `.clang-format` | 项目代码格式 | 控制头文件分类与排序, 缩进和换行 |
+| `.clang-tidy` | 默认静态检查配置 | 逐字同步自 C++11 技能的 YAML 配置块 |
 | `.clangd` | clangd 语言服务 | 只指向 `build/compile_commands.json`, 标准, 宏和 include 路径都由构建决定 |
 | `CPPLINT.cfg` | cpplint 设置 | 可选的 180 列检查, 关掉与注释标记和布局冲突的检查 |
 
-`.clang-tidy` 里没有 `-std=`. 命名规则直接写在 `CheckOptions`: 函数和方法 `snake_case`, 类型和枚举值 `PascalCase`, 常量 `k` 前缀, 私有成员尾随 `_`. 项目确定用 C++17 或 C++23 时, 可选用对应技能中的完整配置. 需要执行本项目命名约定时, 另行合并根配置的命名检查和选项. 它也强制大括号, 但 `WarningsAsErrors` 为空, 只报告不拦构建.
+根目录 `.clang-tidy` 使用 C++11 技能基线. 实际语言标准由目标编译命令指定. C++17 和 C++23 项目可直接选用相应技能中的完整配置. 文件和标识符命名由项目命名规范管理.
 
 `.clang-tidy` 的 `FormatStyle: file` 会读取根目录的 `.clang-format`. 用之前确认这个文件存在, 没有时会退回 LLVM 默认风格.
 
@@ -204,7 +206,7 @@ clang-tidy -p build --config-file=.clang-tidy src/ApplicationLifecycle.cc
 - 新增技能放在独立目录, 一个目录一个 `SKILL.md`, frontmatter 至少包含 `name` 和 `description`.
 - `description` 写清"做什么"和"什么时候用", 这是技能被自动选中的唯一依据.
 - 技能之间不写相对路径, 不点名其他技能. 要表达"项目已有规范优先", 就写"项目现有规范优先".
-- C++ 命名改动在 `naming-conventions` 的 C++ 表中维护. 根目录的独立工具配置若用于执行这些规则, 再核对其对应选项.
+- 命名规则由 `naming-conventions` 独立维护. 更新 C++11 技能的 YAML 基线时, 将该配置块同步到根目录 `.clang-tidy`.
 - 改 clang-tidy 检查集后跑一遍 `--verify-config`, 再用一段样例代码确认告警符合预期.
 - 文档统一用半角标点, 标点后留一个空格.
 
