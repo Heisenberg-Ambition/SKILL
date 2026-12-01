@@ -19,6 +19,7 @@ AI 写 C++ 的问题不是不会写, 而是每次写的都不一样: 这个文�
 - [规则怎么配合](#规则怎么配合)
 - [目录结构](#目录结构)
 - [配置文件](#配置文件)
+- [VS Code 配置](#vs-code-配置)
 - [设计原则](#设计原则)
 - [常见用法](#常见用法)
 - [维护约定](#维护约定)
@@ -98,6 +99,9 @@ SKILL/
 ├── .clang-tidy
 ├── .clangd
 ├── CPPLINT.cfg
+├── .vscode/                     当前仓库的工作区配置
+├── vscode_config_linux/          Linux 工作区配置模板
+├── vscode_config_win/            Windows 工作区配置模板
 ├── codex-global/
 │   └── SKILL.md
 ├── cpp-style-guide/
@@ -106,7 +110,8 @@ SKILL/
 │   └── SKILL.md
 ├── comment-conventions/
 │   └── SKILL.md
-├── More Effective C++/          个人笔记, 不是技能
+├── More Effective C++.md         C++ 学习笔记
+├── More Effective C++/          配套资料
 ├── clang-tidy-cpp11/
 │   └── SKILL.md
 ├── clang-tidy-cpp17/
@@ -142,6 +147,13 @@ SKILL/
 `CPPLINT.cfg` 故意关掉了 `whitespace/comments` 和几条布局检查. `//*`, `//~` 这类标记会被 cpplint 判成注释缺空格, 而缩进和大括号换行由 `.clang-format` 统一管, 不该让 linter 再判一遍.
 
 `HeaderFilterRegex` 默认只覆盖 `src`, `include`, `tests`. 项目目录结构不同时按实际路径改, 否则头文件不会被检查.
+
+## VS Code 配置
+
+按 VS Code 工作区的运行环境选择 [Linux 模板](vscode_config_linux/) 或 [Windows 模板](vscode_config_win/). 通过 WSL 打开的远程工作区使用 Linux 模板.
+
+- `settings.json` 包含编辑器和扩展设置. 两份模板都默认插入 Tab, 显示宽度为 4 列. 将所需设置合并到目标项目的 `.vscode/settings.json`, 并按本机安装位置调整外部工具路径.
+- `tasks.json` 和 `launch.json` 提供项目任务和调试示例. 使用前核对目标程序路径和启动脚本. Windows 模板中的示例仍调用 Bash 脚本并设置 `LD_LIBRARY_PATH`, 用于原生 Windows 项目时需替换为项目实际使用的命令和 DLL 搜索路径.
 
 ## 设计原则
 
