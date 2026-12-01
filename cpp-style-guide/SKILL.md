@@ -4,7 +4,7 @@ description: >
   Generate, modify, refactor, and review C++ code with a consistent,
   project-aware style. Use for C++ implementation, API design, ownership,
   concurrency, naming, comments, formatting, and Google C++ Style questions.
-  Never assume a language standard; follow the project build configuration.
+  Use the C++ standard specified for the target or the current task.
 version: 2.0.0
 tags: [cpp, coding-style, google-style, code-review, refactoring]
 ---
@@ -13,7 +13,7 @@ tags: [cpp, coding-style, google-style, code-review, refactoring]
 
 > 用途: 作为 C++ 代码生成, 修改, 重构和审查的默认规则.
 > 基线: Scott Meyers 的 More Effective C++ 和 Effective Modern C++ 常用条目, Google C++ Style Guide 及项目约定.
-> 标准: 不固定任何 C++ 标准版本. 语言标准由项目构建配置, 现有代码和 CI 决定.
+> 标准: 由项目目标或本次编写要求指定. 本指南不设最低、最高或默认版本.
 > 优先级: 正确性 > 可读性 > 性能; 一致性 > 个人偏好.
 > 冲突处理: 项目规范 > 团队约定 > 本文件 > 个人偏好.
 
@@ -23,7 +23,7 @@ tags: [cpp, coding-style, google-style, code-review, refactoring]
 2. 不擅自新增或修改语言标准, 编译器选项, 语言扩展和构建模式.
 3. 新代码与周围代码保持一致; 只有明确收益时才做局部现代化.
 4. 生成代码后按本文末尾清单自检; 审查代码时只报告有依据的问题.
-5. 无法确认语言标准时, 使用项目现有代码已经使用的特性, 并明确说明假设.
+5. 独立示例按本次要求编写. 未指定版本且实现依赖特定特性时, 说明该特性的可用条件.
 
 ## 规则标记
 
@@ -39,11 +39,11 @@ tags: [cpp, coding-style, google-style, code-review, refactoring]
 
 ## 1. 语言标准, 构建与可移植性
 
-1.1 **[必须]** 不假定 C++ 标准版本, 不在规则或示例中硬编码 `-std=c++XX`. 以 `CMakeLists.txt`, `compile_commands.json`, 构建脚本, CI 和现有代码为准.
+1.1 **[必须]** 已有工程按当前目标的实际编译配置确定语言标准, 可核对构建脚本或 `compile_commands.json`. 新目标和独立代码按本次编写要求确定. 若要求与现有配置冲突, 指出具体差异.
 
-1.2 **[必须]** 代码不得使用高于项目标准的语言或库特性. 无法确认标准时, 优先使用项目已有代码普遍使用的特性.
+1.2 **[必须]** 全文涉及具体语法和库设施的规则, 包括标为 [必须] 的条目, 都以当前目标支持该特性为前提. 条目中的版本号说明特性的可用范围.
 
-1.3 **[版本相关]** 在项目支持的最低标准内直接使用语言和库特性. 同一份代码需要兼容多个工具链时, 才用特性测试宏或构建检测选择实现.
+1.3 **[版本相关]** 按当前目标选定的标准直接使用可用特性. 同一份代码需要兼容多个工具链时, 才用特性测试宏或构建检测选择实现.
 
 1.4 **[必须]** 开发构建开启常规警告, GCC/Clang 至少使用 `-Wall -Wextra -Wpedantic`. 发布构建是否关闭警告由项目构建配置决定; 需要警告即错误时在 CI 单独开启 `-Werror`, 不默认加到本地构建. 警告必须在提交前处理, 不得用大范围抑制掩盖问题.
 
@@ -63,7 +63,9 @@ tags: [cpp, coding-style, google-style, code-review, refactoring]
 
 2.3 **[必须]** 遵循 Include What You Use. 使用某符号就直接包含定义它的头文件, 不依赖其他头文件的传递包含.
 
-2.4 **[必须]** `#include` 顺序为: 对应头文件, C 系统头, C++ 标准库头, 其他库头, 本项目头. 各组之间空一行, 组内按字母排序. 项目头使用相对源码根的路径.
+C++ 源文件和仅供 C++ 使用的头文件需要 C 标准库设施时, 优先包含对应的 C++ 头文件, 如 `<cstdlib>`, `<cstring>`, `<cstdio>`. 函数使用 `std::strtol`, `std::memcpy` 等限定名. 供 C 编译器直接包含的公共头文件使用 C 兼容写法, 如 `<stdlib.h>`. 平台或第三方 API 使用其文档指定的头文件.
+
+2.4 **[必须]** `#include` 顺序为: 对应头文件, C 系统头, C++ 标准库头 (含 `<cstdlib>` 等), 其他库头, 本项目头. 各组之间空一行, 组内按字母排序. 项目头使用相对源码根的路径.
 
 2.5 **[必须]** 减少不必要 include, 但不得前向声明 `std` 或第三方库实体. 只前向声明本项目类型; 需要完整类型时直接包含头文件.
 
@@ -231,7 +233,7 @@ tags: [cpp, coding-style, google-style, code-review, refactoring]
 
 6.7 **[必须]** 用 `nullptr` 表示空指针, 不用 `NULL` 或 `0`.
 
-6.8 **[必须]** `reinterpret_cast` 仅用于底层字节或硬件接口. 类型双关使在满足类型可平凡复制、大小和目标表示有效等前提下使用 `std::memcpy` 或 C++20 的 `std::bit_cast`.
+6.8 **[必须]** `reinterpret_cast` 仅用于底层字节或硬件接口. 需要复制对象表示时, 在满足类型可平凡复制、大小和目标表示有效等前提下使用 `std::memcpy` 或 C++20 的 `std::bit_cast`.
 
 6.9 **[必须]** `const_cast` 仅用于适配不修改对象的旧接口. 不修改原本声明为 const 的对象.
 
@@ -442,7 +444,7 @@ Google 的头文件和 API 约定见第 2 至 5 节. 第 10 节列出本技能�
 - **错误处理问题**: `catch (...)` 吞异常, 析构抛异常, `noexcept` 中放任异常, 忽略必须处理的返回值.
 - **接口问题**: 隐式转换, 未说明所有权, 未说明线程安全, 用输出参数替代清晰返回值.
 - **维护问题**: 注释掉的代码, 无负责人或追踪项的 TODO, 过期注释, 与项目格式和命名不一致.
-- **废弃特性**: `std::auto_ptr`, `std::random_shuffle`, `std::bind1st` / `std::bind2nd`, `std::ptr_fun` / `std::mem_fun`, `std::unary_function` / `std::binary_function`, `std::iterator` 基类, 动态异常说明, `register`, 已废弃的 C 兼容头文件.
+- **废弃特性**: `std::auto_ptr`, `std::random_shuffle`, `std::bind1st` / `std::bind2nd`, `std::ptr_fun` / `std::mem_fun`, `std::unary_function` / `std::binary_function`, `std::iterator` 基类, 动态异常说明, `register`, 项目所选标准中已废弃的库设施.
 - **控制流问题**: `goto` 除跳出多层循环且明显更清晰外不使用; 不用异常, 宏或复杂表达式隐藏正常控制流.
 
 ---
@@ -451,9 +453,9 @@ Google 的头文件和 API 约定见第 2 至 5 节. 第 10 节列出本技能�
 
 生成或修改代码后逐项自检:
 
-- [ ] 是否确认了项目语言标准, 且未使用超出标准的特性?
+- [ ] 所用特性是否符合当前目标或本次编写指定的标准?
 - [ ] 是否遵循项目现有构建配置, 命名, 格式和错误处理策略?
-- [ ] 头文件是否自包含, include 顺序正确, 没有传递包含依赖?
+- [ ] 头文件是否自包含, 直接包含所需声明, 并在 C++ 代码中优先使用对应的 C++ 标准库头文件?
 - [ ] 是否存在裸 `new` / `delete`, 所有权是否清晰?
 - [ ] 是否优先值语义, `unique_ptr`, 最后才是 `shared_ptr`?
 - [ ] 是否正确处理 Rule of Zero/Five, 移动语义和 `noexcept`?
