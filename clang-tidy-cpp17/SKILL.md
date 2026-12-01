@@ -1,12 +1,12 @@
 ---
 name: clang-tidy-cpp17
 description: >
-  Configure, explain, and apply LLVM clang-tidy for C++17 projects without
-  introducing C++20 or newer features. Use when creating or reviewing a
-  .clang-tidy baseline, diagnosing clang-tidy or clangd findings, or checking
-  generated C++17 code for safety, ownership, naming, and style compliance.
-version: 2.0.0
-tags: [cpp, cpp17, clang-tidy, static-analysis, code-quality]
+  Write and review C++17 code under the project's C++ style guide. Use for
+  C++17 implementation, standard-compatible alternatives, and configuring
+  or interpreting clang-tidy for a target built in C++17 mode.
+metadata:
+  version: "2.1.0"
+  tags: "cpp, cpp17, clang-tidy, static-analysis, code-quality"
 ---
 
 # clang-tidy C++17 配置技能
@@ -15,28 +15,28 @@ tags: [cpp, cpp17, clang-tidy, static-analysis, code-quality]
 
 - 为 C++17 项目创建, 审查或修复 `.clang-tidy`.
 - 处理 clang-tidy 或 clangd 的警告, 误报和配置不生效.
-- 生成 C++17 代码后做静态检查, 确认没有引入 C++20 或更高标准特性.
+- 按 C++17 编写代码并做静态检查, 用目标的实际构建命令验证 C++17 兼容性.
 - 需要与项目现有 C++ 命名, 安全, 所有权和并发规则保持一致.
 
 ## 与项目规范的关系
 
-项目现有 C++ 规范定义代码应该是什么样. 本技能只负责如何用 clang-tidy 检查它, 不重新定义代码风格.
+根据项目目标或本次任务选择 C++17. 编写和审查代码时遵循项目规范及 `cpp-style-guide` 的所有权, 可移植性, 命名和格式约定. 本技能给出该标准下的写法和诊断基线. 多目标工程按当前翻译单元的真实编译命令选择技能.
 
 优先级:
 
 1. 用户当前任务和项目明确配置.
-2. 项目现有 C++ 代码规则.
+2. 项目采用的 C++ 风格规则, 包括 `cpp-style-guide`.
 3. 本技能的静态分析基线.
 4. clang-tidy 默认行为.
 
 发生冲突时, 项目现有规范优先. 不为了消除警告而违反项目现有规范, 也不为了通过检查而引入 C++20 或更高标准特性.
 
-本技能吸收了桌面 clang-tidy 基线中的以下规则:
+本配置的默认行为:
 
 - `InheritParentConfig: false`, 不继承父目录配置.
 - 只报告问题, 不自动修复.
 - `WarningsAsErrors` 为空, 不把警告提升为错误.
-- 强制所有控制语句使用大括号.
+- 检查 `if`, `else`, `for`, `while` 和 `do` 的单语句主体是否使用大括号.
 - 启用悬空句柄, 异常逃逸, `sizeof` 误用, 可疑分号, 未定义内存操作, move 后使用等高信号检查.
 - 启用 range copy, 不必要拷贝, 不必要值参数等性能检查.
 - 启用 `modernize-use-nullptr`, `modernize-use-override` 和命名检查.
@@ -49,7 +49,7 @@ tags: [cpp, cpp17, clang-tidy, static-analysis, code-quality]
 
 - 目标语言标准: C++17. 不接受 C++20 或更新的语言与库特性.
 - `clang-tidy` 18 或更新版本. 旧版本缺少部分检查时, 升级工具或删除不可用检查.
-- 已有 `compile_commands.json`. 推荐 CMake 使用 `CMAKE_EXPORT_COMPILE_COMMANDS=ON`.
+- 已有 `compile_commands.json`. CMake 的 Ninja 和 Makefile 生成器可用 `CMAKE_EXPORT_COMPILE_COMMANDS=ON` 导出.
 - 项目根目录有 `.clang-format`; `FormatStyle: file` 会读取它.
 - 项目允许异常和 RTTI 的策略已经明确. 如果项目禁用异常, clang-tidy 的异常相关建议必须按项目策略解释.
 
@@ -70,11 +70,13 @@ C++17 项目可以使用 C++11, C++14 和 C++17 设施, 包括:
 - C++20: concepts, ranges, `std::format`, designated initializers, `contains`, `std::bit_cast`, `std::source_location`, `std::midpoint`, `std::erase_if`, `std::jthread`, `std::span`.
 - C++23 及以后: `std::expected`, `std::print`, `std::byteswap`, `std::to_underlying`, `std::unreachable`, `std::mdspan`, `std::generator`.
 
-C++17 中 `std::string_view` 只用于只读借用, 不存储, 不返回指向临时字符串的 view. `std::filesystem` 在禁用异常的项目中使用 `error_code` 重载.
+C++17 中 `std::string_view` 表达只读借用, 底层字符存储在整个使用期间都须有效. `std::filesystem` 在禁用异常的项目中使用 `error_code` 重载.
+
+编写代码时用 `std::optional<T>` 表达可能缺失的值. 需要拥有文本时返回 `std::string`, 只读借用时检查 `std::string_view` 的生命周期. 获取多把互斥锁可用 `std::scoped_lock`.
 
 ## 核心配置
 
-将以下内容写入项目根目录 `.clang-tidy`:
+新项目可采用以下配置. 已有配置时按当前目标合并适用检查, 保留项目的继承策略、路径和明确例外. 混合标准工程可为不同目标分别选择配置文件.
 
 ```yaml
 # C++17 基线. 只报告问题, 不自动应用修复.
@@ -83,13 +85,17 @@ Checks: >-
   -*,
   clang-analyzer-*,
   bugprone-*,
-  performance-*,
-  readability-*,
-  misc-*,
+  performance-for-range-copy,
+  performance-move-const-arg,
+  performance-unnecessary-copy-initialization,
+  performance-unnecessary-value-param,
+  readability-braces-around-statements,
+  readability-identifier-naming,
+  google-build-namespaces,
+  misc-throw-by-value-catch-by-reference,
 
   google-build-using-namespace,
   google-explicit-constructor,
-  google-runtime-int,
   google-readability-casting,
   cppcoreguidelines-slicing,
 
@@ -118,9 +124,6 @@ Checks: >-
   modernize-use-noexcept,
   modernize-use-nullptr,
   modernize-use-override,
-  modernize-use-scoped-lock,
-  modernize-use-string-view,
-  modernize-use-structured-binding,
   modernize-use-transparent-functors,
   modernize-use-uncaught-exceptions,
   modernize-use-using,
@@ -131,35 +134,11 @@ Checks: >-
 
   -bugprone-easily-swappable-parameters,
   -bugprone-implicit-widening-of-multiplication-result,
-  -bugprone-invalid-enum-default-initialization,
+  -bugprone-invalid-enum-default-initialization*,
   -bugprone-narrowing-conversions,
-  -bugprone-signed-bitwise,
+  -bugprone-signed-bitwise*,
   -bugprone-switch-missing-default-case,
-  -bugprone-unchecked-optional-access,
-
-  -performance-enum-size,
-  -performance-no-int-to-ptr,
-
-  -readability-avoid-nested-conditional-operator,
-  -readability-avoid-unconditional-preprocessor-if,
-  -readability-container-contains,
-  -readability-function-cognitive-complexity,
-  -readability-identifier-length,
-  -readability-implicit-bool-conversion,
-  -readability-magic-numbers,
-  -readability-math-missing-parentheses,
-  -readability-redundant-parentheses,
-  -readability-suspicious-call-argument,
-  -readability-trailing-comma,
-  -readability-uppercase-literal-suffix,
-  -readability-use-concise-preprocessor-directives,
-
-  -misc-confusable-identifiers,
-  -misc-include-cleaner,
-  -misc-non-private-member-variables-in-classes,
-  -misc-override-with-different-visibility,
-  -misc-use-anonymous-namespace,
-  -misc-use-internal-linkage
+  -bugprone-unchecked-optional-access
 
 WarningsAsErrors: ''
 HeaderFilterRegex: '(^|[/\\])(src|include|tests)[/\\]'
@@ -195,6 +174,8 @@ CheckOptions:
     value: lower_case
   - key: readability-identifier-naming.GlobalVariableCase
     value: lower_case
+  - key: readability-identifier-naming.ConstantParameterCase
+    value: lower_case
   - key: readability-identifier-naming.ParameterCase
     value: lower_case
   - key: readability-identifier-naming.PrivateMemberCase
@@ -205,27 +186,43 @@ CheckOptions:
     value: lower_case
   - key: readability-identifier-naming.ProtectedMemberCase
     value: lower_case
-  - key: readability-identifier-naming.ConstantCase
+  - key: readability-identifier-naming.LocalConstantCase
     value: CamelCase
-  - key: readability-identifier-naming.ConstantPrefix
+  - key: readability-identifier-naming.LocalConstantPrefix
+    value: 'k'
+  - key: readability-identifier-naming.GlobalConstantCase
+    value: CamelCase
+  - key: readability-identifier-naming.GlobalConstantPrefix
+    value: 'k'
+  - key: readability-identifier-naming.StaticConstantCase
+    value: CamelCase
+  - key: readability-identifier-naming.StaticConstantPrefix
+    value: 'k'
+  - key: readability-identifier-naming.ClassConstantCase
+    value: CamelCase
+  - key: readability-identifier-naming.ClassConstantPrefix
     value: 'k'
   - key: readability-identifier-naming.TypeAliasCase
     value: CamelCase
   - key: readability-identifier-naming.TypedefCase
     value: CamelCase
+  - key: readability-identifier-naming.TypeTemplateParameterCase
+    value: CamelCase
   - key: readability-identifier-naming.MacroDefinitionCase
     value: UPPER_CASE
 ```
 
-`HeaderFilterRegex` 默认只分析 `src`, `include`, `tests`. 如果项目使用 `app`, `lib`, `domain` 等目录, 按实际路径修改, 不把整个第三方目录纳入检查.
+`HeaderFilterRegex` 控制普通头文件诊断的显示范围, 主源文件的诊断始终显示. 默认匹配 `src`, `include`, `tests`. 按实际项目路径收紧匹配范围, 避免同时匹配第三方依赖的同名目录.
 
 ## 检查集说明
 
+较新 LLVM 的可选检查包括 `modernize-use-scoped-lock`, `modernize-use-string-view`, `modernize-use-structured-binding`. 先用 `clang-tidy --list-checks --checks="*"` 确认本机提供, 再按项目需要显式启用.
+
 - `clang-analyzer-*` 和 `bugprone-*` 负责空指针, 生命周期, 悬空引用, 异常逃逸, move 后使用等安全问题.
 - `performance-*` 负责不必要拷贝, range copy, 值参数和低效容器操作.
-- `readability-*` 负责大括号, 命名, const 使用, 布尔表达式和可维护性.
-- `misc-*` 负责常见缺陷和未使用实体.
-- `google-*` 只启用与项目现有规范一致的检查: 禁止 `using namespace`, 单参数构造 `explicit`, 固定宽度整数, C 风格转换.
+- 显式选择大括号和命名检查. 可读性建议须保留有意的对称分支、移动能力及原有控制流.
+- 检查头文件匿名命名空间和异常对象的抛出、捕获方式.
+- `google-*` 只启用与项目现有规范一致的检查: 禁止 `using namespace`, 单参数构造 `explicit`, C 风格转换.
 - `modernize-*` 只启用 C++17 可用项, 不启用整套 `modernize-*`.
 - `modernize-use-string-view`, `modernize-use-structured-binding`, `modernize-use-scoped-lock` 等只使用 C++17 已支持的能力.
 - C++20 的 `modernize-use-ranges`, `modernize-use-constraints`, `modernize-use-std-format`, `modernize-use-std-numbers`, `modernize-use-designated-initializers` 等未启用.
@@ -244,15 +241,17 @@ CheckOptions:
 | 类型别名 | `CamelCase` |
 | 宏 | `UPPER_CASE` |
 
-宏的项目前缀无法由该命名选项强制, 由项目命名规范和代码审查保证. `modernize-use-auto` 的建议只用于类型已明显的局部变量, 公共接口仍写明确类型. `modernize-use-emplace` 只在就地构造语义清楚时接受, 已有对象时 `push_back` 更清晰. `modernize-use-string-view` 的建议必须复核借用生命周期.
+项目有固定宏前缀时可设置 `readability-identifier-naming.MacroDefinitionPrefix`. `std::`、平台和第三方接口沿用其原名. 只读参数按参数命名, 私有成员遵循成员命名. `modernize-use-auto` 的建议只用于类型已明显的局部变量, 公共接口仍写明确类型. `modernize-use-emplace` 只在就地构造语义清楚时接受, 已有对象时 `push_back` 更清晰. `modernize-use-string-view` 的建议必须复核借用生命周期.
 
 `modernize-avoid-c-arrays` 在 C ABI 或系统接口边界可能误报. 这类位置保留数组并用局部注释说明边界, 不为消除警告改成不兼容的容器类型.
+
+审查 clang-tidy 建议时, 保留可移动所有者的非 `const` 状态. 只有操作能保证无异常逃出时才加 `noexcept`. C++ 标准库函数使用 `std::`, 全局平台函数在查找无歧义时可直接调用, 例如 `dlclose(handle)`. 不通过 `using namespace` 消除限定名. 泛型交换保留函数内的 `using std::swap;` 和未限定的 `swap(a, b)`, 使 ADL 生效.
 
 ## 使用步骤
 
 1. 读取项目现有规范, 项目构建文件, 现有 `.clang-tidy` 和 `.clang-format`.
 2. 确认项目确实以 C++17 编译. 不修改语言标准来迁就 clang-tidy.
-3. 将配置写入项目根目录, 按实际源码目录调整 `HeaderFilterRegex`.
+3. 核对编译数据库中该源文件的实际参数和标准库. 按目标选用或合并配置, 调整 `HeaderFilterRegex`. 不向 clang-tidy 追加改变语言标准的参数.
 4. 验证配置:
 
 ```bash
@@ -298,7 +297,7 @@ clang-tidy -p build --config-file=.clang-tidy path/to/file.cc
 - [ ] 函数和方法使用 `lower_case`.
 - [ ] 私有成员使用 `lower_case` 加 `_`.
 - [ ] 常量使用 `k` 前缀, 枚举值使用 `CamelCase` 且不加 `k`.
-- [ ] 大括号检查对所有控制语句生效.
+- [ ] 控制语句的单语句主体使用大括号.
 - [ ] `HeaderFilterRegex` 覆盖项目源码, 排除第三方和系统头.
 - [ ] 没有使用 `--fix`.
 - [ ] 最终修复仍可在 C++17 编译器上构建.
@@ -307,11 +306,11 @@ clang-tidy -p build --config-file=.clang-tidy path/to/file.cc
 
 **配置报 unknown check**
 
-当前 clang-tidy 版本不认识某个检查. 升级到 18 或更新版本, 或删除该检查. 不要通过改变项目语言标准解决.
+当前 clang-tidy 版本不认识某个检查. 核对本机检查清单, 选用受支持的检查. 不要通过改变项目语言标准解决.
 
 **没有生成 `compile_commands.json`**
 
-让 CMake 设置 `CMAKE_EXPORT_COMPILE_COMMANDS=ON`, 或在构建目录重新配置. 不要手工伪造编译参数.
+在支持导出的生成器上启用 `CMAKE_EXPORT_COMPILE_COMMANDS=ON` 并重新配置, 或使用构建系统实际导出的数据库. 不要手工伪造编译参数.
 
 **头文件没有告警**
 
@@ -319,11 +318,11 @@ clang-tidy -p build --config-file=.clang-tidy path/to/file.cc
 
 **函数名被报 CamelCase**
 
-旧配置遗留了错误的大小写风格. 本技能按参考头文件使用 `lower_case`; 改为 `CamelCase` 会与项目命名冲突.
+旧配置遗留了错误的大小写风格. 本技能按项目指南使用 `lower_case`; 改为 `CamelCase` 会与项目命名冲突.
 
 **modernize 建议 `std::string_view` 后出现悬空**
 
-只把它用于同步调用期间的只读借用. 不存储, 不返回, 不从临时字符串构造长期 view.
+核对底层字符存储的生命周期. 返回借用视图时明确调用者的保活责任. 返回局部字符串的内容时使用拥有数据的类型.
 
 **modernize 建议 `if constexpr`**
 
