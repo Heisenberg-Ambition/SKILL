@@ -16,11 +16,11 @@ metadata:
 - 为 C++17 项目创建, 审查或修复 `.clang-tidy`.
 - 处理 clang-tidy 或 clangd 的警告, 误报和配置不生效.
 - 按 C++17 编写代码并做静态检查, 用目标的实际构建命令验证 C++17 兼容性.
-- 需要与项目现有 C++ 命名, 安全, 所有权和并发规则保持一致.
+- 需要与项目现有 C++ 安全, 所有权和并发规则保持一致.
 
 ## 与项目规范的关系
 
-根据项目目标或本次任务选择 C++17. 编写和审查代码时遵循项目规范及 `cpp-style-guide` 的所有权, 可移植性, 命名和格式约定. 本技能给出该标准下的写法和诊断基线. 多目标工程按当前翻译单元的真实编译命令选择技能.
+根据项目目标或本次任务选择 C++17. 编写和审查代码时遵循项目规范及 `cpp-style-guide` 的所有权, 可移植性和格式约定. 本技能给出该标准下的写法和诊断基线. 多目标工程按当前翻译单元的真实编译命令选择技能.
 
 优先级:
 
@@ -39,11 +39,11 @@ metadata:
 - 检查 `if`, `else`, `for`, `while` 和 `do` 的单语句主体是否使用大括号.
 - 启用悬空句柄, 异常逃逸, `sizeof` 误用, 可疑分号, 未定义内存操作, move 后使用等高信号检查.
 - 启用 range copy, 不必要拷贝, 不必要值参数等性能检查.
-- 启用 `modernize-use-nullptr`, `modernize-use-override` 和命名检查.
+- 启用 `modernize-use-nullptr`, `modernize-use-override` 检查.
 - `SystemHeaders: false`, 不检查系统头.
 - `FormatStyle: file`.
 
-命名基线: 函数和方法 `snake_case`, 类型和枚举值 `PascalCase`, 常量 `k` 加 `PascalCase`, 私有成员 `snake_case` 加尾随 `_`. 项目现有代码采用其他风格时, 以项目为准, 并同步改 CheckOptions 中对应的 Case 值.
+文件和标识符的命名遵循项目命名规范, 具体约定见 `naming-conventions`.
 
 ## 前置条件
 
@@ -90,7 +90,6 @@ Checks: >-
   performance-unnecessary-copy-initialization,
   performance-unnecessary-value-param,
   readability-braces-around-statements,
-  readability-identifier-naming,
   google-build-namespaces,
   misc-throw-by-value-catch-by-reference,
 
@@ -153,63 +152,6 @@ CheckOptions:
     value: 'false'
   - key: modernize-use-nullptr.NullMacros
     value: 'NULL'
-
-  - key: readability-identifier-naming.NamespaceCase
-    value: lower_case
-  - key: readability-identifier-naming.ClassCase
-    value: CamelCase
-  - key: readability-identifier-naming.StructCase
-    value: CamelCase
-  - key: readability-identifier-naming.UnionCase
-    value: CamelCase
-  - key: readability-identifier-naming.EnumCase
-    value: CamelCase
-  - key: readability-identifier-naming.EnumConstantCase
-    value: CamelCase
-  - key: readability-identifier-naming.FunctionCase
-    value: lower_case
-  - key: readability-identifier-naming.MethodCase
-    value: lower_case
-  - key: readability-identifier-naming.VariableCase
-    value: lower_case
-  - key: readability-identifier-naming.GlobalVariableCase
-    value: lower_case
-  - key: readability-identifier-naming.ConstantParameterCase
-    value: lower_case
-  - key: readability-identifier-naming.ParameterCase
-    value: lower_case
-  - key: readability-identifier-naming.PrivateMemberCase
-    value: lower_case
-  - key: readability-identifier-naming.PrivateMemberSuffix
-    value: '_'
-  - key: readability-identifier-naming.PublicMemberCase
-    value: lower_case
-  - key: readability-identifier-naming.ProtectedMemberCase
-    value: lower_case
-  - key: readability-identifier-naming.LocalConstantCase
-    value: CamelCase
-  - key: readability-identifier-naming.LocalConstantPrefix
-    value: 'k'
-  - key: readability-identifier-naming.GlobalConstantCase
-    value: CamelCase
-  - key: readability-identifier-naming.GlobalConstantPrefix
-    value: 'k'
-  - key: readability-identifier-naming.StaticConstantCase
-    value: CamelCase
-  - key: readability-identifier-naming.StaticConstantPrefix
-    value: 'k'
-  - key: readability-identifier-naming.ClassConstantCase
-    value: CamelCase
-  - key: readability-identifier-naming.ClassConstantPrefix
-    value: 'k'
-  - key: readability-identifier-naming.TypeAliasCase
-    value: CamelCase
-  - key: readability-identifier-naming.TypedefCase
-    value: CamelCase
-  - key: readability-identifier-naming.TypeTemplateParameterCase
-    value: CamelCase
-  - key: readability-identifier-naming.MacroDefinitionCase
-    value: UPPER_CASE
 ```
 
 `HeaderFilterRegex` 控制普通头文件诊断的显示范围, 主源文件的诊断始终显示. 默认匹配 `src`, `include`, `tests`. 按实际项目路径收紧匹配范围, 避免同时匹配第三方依赖的同名目录.
@@ -220,28 +162,14 @@ CheckOptions:
 
 - `clang-analyzer-*` 和 `bugprone-*` 负责空指针, 生命周期, 悬空引用, 异常逃逸, move 后使用等安全问题.
 - `performance-*` 负责不必要拷贝, range copy, 值参数和低效容器操作.
-- 显式选择大括号和命名检查. 可读性建议须保留有意的对称分支、移动能力及原有控制流.
+- 显式选择大括号检查. 可读性建议须保留有意的对称分支、移动能力及原有控制流.
 - 检查头文件匿名命名空间和异常对象的抛出、捕获方式.
 - `google-*` 只启用与项目现有规范一致的检查: 禁止 `using namespace`, 单参数构造 `explicit`, C 风格转换.
 - `modernize-*` 只启用 C++17 可用项, 不启用整套 `modernize-*`.
 - `modernize-use-string-view`, `modernize-use-structured-binding`, `modernize-use-scoped-lock` 等只使用 C++17 已支持的能力.
 - C++20 的 `modernize-use-ranges`, `modernize-use-constraints`, `modernize-use-std-format`, `modernize-use-std-numbers`, `modernize-use-designated-initializers` 等未启用.
 
-命名映射:
-
-| 类别 | 规则 |
-| --- | --- |
-| 命名空间 | `lower_case` |
-| 类型, class, struct, enum | `CamelCase` |
-| 函数和方法 | `lower_case` |
-| 普通变量和参数 | `lower_case` |
-| 私有成员 | `lower_case` 加 `_` |
-| 常量 | `k` 加 `CamelCase` |
-| 枚举值 | `CamelCase`, 不加 `k` |
-| 类型别名 | `CamelCase` |
-| 宏 | `UPPER_CASE` |
-
-项目有固定宏前缀时可设置 `readability-identifier-naming.MacroDefinitionPrefix`. `std::`、平台和第三方接口沿用其原名. 只读参数按参数命名, 私有成员遵循成员命名. `modernize-use-auto` 的建议只用于类型已明显的局部变量, 公共接口仍写明确类型. `modernize-use-emplace` 只在就地构造语义清楚时接受, 已有对象时 `push_back` 更清晰. `modernize-use-string-view` 的建议必须复核借用生命周期.
+`modernize-use-auto` 的建议只用于类型已明显的局部变量, 公共接口仍写明确类型. `modernize-use-emplace` 只在就地构造语义清楚时接受, 已有对象时 `push_back` 更清晰. `modernize-use-string-view` 的建议必须复核借用生命周期.
 
 `modernize-avoid-c-arrays` 在 C ABI 或系统接口边界可能误报. 这类位置保留数组并用局部注释说明边界, 不为消除警告改成不兼容的容器类型.
 
@@ -275,7 +203,7 @@ clang-tidy -p build --config-file=.clang-tidy path/to/file.cc
 
 - **错误**: 会导致编译失败, 未定义行为, 数据竞争, 资源泄漏或安全漏洞.
 - **风险**: 可能引发悬空引用, 生命周期, 异常安全, 性能或可维护性问题.
-- **建议**: 风格, 命名, modernize 和局部可读性改进.
+- **建议**: 风格, modernize 和局部可读性改进.
 
 每条问题包含:
 
@@ -294,9 +222,6 @@ clang-tidy -p build --config-file=.clang-tidy path/to/file.cc
 - [ ] `WarningsAsErrors` 为空.
 - [ ] 没有启用整套 `modernize-*`.
 - [ ] 所有 modernize 检查都适用于 C++17.
-- [ ] 函数和方法使用 `lower_case`.
-- [ ] 私有成员使用 `lower_case` 加 `_`.
-- [ ] 常量使用 `k` 前缀, 枚举值使用 `CamelCase` 且不加 `k`.
 - [ ] 控制语句的单语句主体使用大括号.
 - [ ] `HeaderFilterRegex` 覆盖项目源码, 排除第三方和系统头.
 - [ ] 没有使用 `--fix`.
@@ -316,9 +241,6 @@ clang-tidy -p build --config-file=.clang-tidy path/to/file.cc
 
 检查 `HeaderFilterRegex` 是否覆盖实际目录. 不要改成 `.*` 后把第三方头文件噪声全部引入.
 
-**函数名被报 CamelCase**
-
-旧配置遗留了错误的大小写风格. 本技能按项目指南使用 `lower_case`; 改为 `CamelCase` 会与项目命名冲突.
 
 **modernize 建议 `std::string_view` 后出现悬空**
 

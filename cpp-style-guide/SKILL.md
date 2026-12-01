@@ -3,7 +3,7 @@ name: cpp-style-guide
 description: >
   Generate, modify, refactor, and review C++ code with a consistent,
   project-aware style. Use for C++ implementation, API design, ownership,
-  concurrency, naming, comments, formatting, and Google C++ Style questions.
+  concurrency, comments, formatting, and Google C++ Style questions.
   Use the C++ standard specified for the target or the current task.
 version: 2.0.0
 tags: [cpp, coding-style, google-style, code-review, refactoring]
@@ -57,7 +57,7 @@ tags: [cpp, coding-style, google-style, code-review, refactoring]
 
 ## 2. 头文件与作用域
 
-2.1 **[必须]** 公共头文件自包含, 单独包含即可编译. 文件扩展名遵循项目约定 (见 10.2). `.inc` 仅用于需要文本包含的片段.
+2.1 **[必须]** 公共头文件自包含, 单独包含即可编译. 文件扩展名遵循项目约定. `.inc` 仅用于需要文本包含的片段.
 
 2.2 **[必须]** 头文件使用 include guard 或 `#pragma once`, 同一项目只能选择一种. Google 风格 guard 基于完整路径, 例如 `PROJECT_PATH_FILE_H_`.
 
@@ -69,9 +69,9 @@ C++ 源文件和仅供 C++ 使用的头文件需要 C 标准库设施时, 优先
 
 2.5 **[必须]** 减少不必要 include, 但不得前向声明 `std` 或第三方库实体. 只前向声明本项目类型; 需要完整类型时直接包含头文件.
 
-2.6 **[必须]** 非 `inline` 和非模板实现放在 `.cc` 中. 头文件中的短内联函数应控制在约 10 行以内, 并保持 ODR 安全.
+2.6 **[必须]** 非 `inline` 和非模板实现放在源文件中. 头文件中的短内联函数应控制在约 10 行以内, 并保持 ODR 安全.
 
-2.7 **[必须]** 除明确例外, 代码放入项目命名空间. 禁止 `using namespace`; 禁止 inline namespace. 命名空间名使用项目名加必要路径, 避免过深嵌套.
+2.7 **[必须]** 除明确例外, 代码放入项目命名空间. 禁止 `using namespace`; 禁止 inline namespace. 避免过深嵌套.
 
 2.8 **[必须]** 源文件中仅供内部使用的定义放入匿名命名空间或使用内部链接, 不在头文件中这样做. 匿名命名空间结束注释写为 `}  // namespace`.
 
@@ -341,33 +341,7 @@ C++ 源文件和仅供 C++ 使用的头文件需要 C 标准库设施时, 优先
 
 ## 10. 命名
 
-本节是项目 C++ 命名 profile. 文件名, 函数名和枚举值不按 Google C++ 命名规则处理, 以本节为准. 项目现有代码风格不同时, 以现有代码为准.
-
-10.1 **[项目约定]** 名称使用英文, 描述用途而不是实现. 避免不常见缩写和易混淆字符 `l`, `O`, `I`.
-
-10.2 **[项目约定]** 文件名使用 `PascalCase`, 与主类型或主职责一致. 头文件使用 `.h`, 源文件使用 `.cc` 或项目统一扩展名. 测试文件使用 `FooTest.cc`. 不使用 `utils`, `helpers`, `misc` 作为文件名.
-
-10.3 **[项目约定]** 类型, class, struct, enum, using 别名使用 `PascalCase`.
-
-10.4 **[项目约定]** 普通变量, 参数和局部变量使用 `snake_case`; 短生命周期计数器可使用 `i`, `j`, `n`.
-
-10.5 **[项目约定]** 私有数据成员使用 `snake_case_`. 公有和受保护的数据成员使用 `snake_case`, 包括数据结构体的公有字段.
-
-10.6 **[项目约定]** 常量使用 `k` 加 `PascalCase`; 枚举值使用 `PascalCase`, 不加 `k` 前缀.
-
-10.7 **[项目约定]** 函数和方法使用 `snake_case`. 访问器直接使用名词, 如 `state()`; 修改器使用 `set_` 前缀, 如 `set_state()`; 布尔谓词使用 `is_` / `has_` / `can_` / `should_`.
-
-10.8 **[项目约定]** 命名空间使用 `snake_case`; 内部实现可使用带库名限定的 `internal` 命名空间.
-
-10.9 **[项目约定]** 类型模板参数使用 `PascalCase`, 常用单字母 `T`, `U`, `V`; 标准支持 concepts 时 concept 名也使用 `PascalCase`.
-
-10.10 **[项目约定]** 宏使用全大写加下划线, 并带项目前缀. 宏仅用于条件编译和头文件守卫, 不用宏定义常量或函数.
-
-10.11 **[项目约定]** 类型别名使用 `PascalCase`. 不使用 `typedef`, 统一使用 `using`.
-
-10.12 **[必须]** 引用标准库, 系统 API 或第三方库名称时保留其原始拼写, 不为满足本项目命名规则而改名.
-
-10.13 **[项目约定]** 文件改名为 `PascalCase` 时, 同步修改 include, 构建脚本, 测试和文档. Windows 上做仅大小写改名时先改成临时名, 再改成目标名.
+文件和标识符的命名遵循项目命名规范, 具体约定见 `naming-conventions`.
 
 ---
 
@@ -411,13 +385,13 @@ C++ 源文件和仅供 C++ 使用的头文件需要 C 标准库设施时, 优先
 
 12.9 **[推荐]** Lambda 捕获列表, 参数列表和函数体按项目格式换行. 过长 Lambda 提取为具名函数或函数对象.
 
-12.10 **[必须]** 预处理指令从行首开始, 嵌套条件编译保持可追踪的缩进和结束注释. 不使用宏生成难以调试的控制流.
+12.10 **[必须]** 预处理指令从行首开始, 嵌套条件编译保持可追踪的缩进和结束注释. 宏用于条件编译和头文件守卫, 常量和函数优先用 C++ 语言设施表达. 不使用宏生成难以调试的控制流.
 
 ---
 
 ## 13. Google 常用约定速查
 
-Google 的头文件和 API 约定见第 2 至 5 节. 第 10 节列出本技能的项目命名约定, 第 12 节说明格式配置的优先级.
+Google 的头文件和 API 约定见第 2 至 5 节. 第 12 节说明格式配置的优先级.
 
 - 头文件自包含, Include What You Use, 不依赖传递包含.
 - 前向声明只用于本项目类型, 不声明 `std` 或第三方实体.
@@ -472,7 +446,7 @@ Google 的头文件和 API 约定见第 2 至 5 节. 第 10 节列出本技能�
 - [ ] Lambda 捕获是否显式, 是否存在生命周期风险?
 - [ ] 并发是否使用 RAII 锁, 条件变量是否谓词等待, 所有退出路径是否在可连接的 `std::thread` 析构前完成收尾?
 - [ ] 异常策略是否与项目一致, 是否保证异常安全?
-- [ ] 命名, 注释, 格式是否符合项目或 Google 基线?
+- [ ] 注释和格式是否符合项目或 Google 基线?
 - [ ] 是否引入无依据的优化, 复杂模板或不必要抽象?
 - [ ] 平台类型和 C API 是否局限在边界, 序列化是否独立于本机布局?
 - [ ] 是否清理了调试代码, 注释代码和无上下文 TODO?
