@@ -2,14 +2,14 @@
 
 > 一套写给 AI 编程助手用的代码规范技能集: 让生成的 C++ 代码在标准, 命名, 注释, 静态检查和构建上保持一致.
 
-![skills](https://img.shields.io/badge/skills-7-blue)
+![skills](https://img.shields.io/badge/skills-8-blue)
 ![C++](https://img.shields.io/badge/C%2B%2B-11%20%7C%2017%20%7C%2023-00599C)
 ![clang--tidy](https://img.shields.io/badge/clang--tidy-18%2B-green)
 ![CMake](https://img.shields.io/badge/CMake-3.13%2B-064F8C)
 
 AI 写 C++ 的问题不是不会写, 而是每次写的都不一样: 这个文件用 `CamelCase`, 那个文件用 `snake_case`; 明明项目是 C++11, 它给你来一段 `if constexpr`; 注释要么不写, 要么每行都来一句"递增 i".
 
-这套技能把这些约定拆成 7 个独立模块, 每个都能单独装, 单独用. 项目是什么标准, 它就按什么标准写; 项目什么风格, 它就跟着什么风格.
+这套技能把这些约定拆成 7 个专项技能和 1 个全局技能, 每个都能单独装, 单独用. 项目是什么标准, 它就按什么标准写; 项目什么风格, 它就跟着什么风格.
 
 ## 目录
 
@@ -43,12 +43,14 @@ AI 写 C++ 的问题不是不会写, 而是每次写的都不一样: 这个文�
 Windows (PowerShell):
 
 ```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.workbuddy\skills" | Out-Null
 Copy-Item -Recurse ".\cpp-style-guide", ".\naming-conventions", ".\comment-conventions" "$env:USERPROFILE\.workbuddy\skills\"
 ```
 
 macOS / Linux:
 
 ```bash
+mkdir -p ~/.workbuddy/skills
 cp -r cpp-style-guide naming-conventions comment-conventions ~/.workbuddy/skills/
 ```
 
@@ -68,7 +70,7 @@ cp -r cpp-style-guide naming-conventions comment-conventions ~/.workbuddy/skills
 | [`clang-tidy-cpp23`](clang-tidy-cpp23/SKILL.md) | C++23 的 `.clang-tidy` 基线, 不假设 C++26 | 新项目, 新工具链 |
 | [`cmake-modern`](cmake-modern/SKILL.md) | CMake 写法, 源文件自动发现, `compile_commands.json`, 构建脚本 | 新建或整理构建系统 |
 
-另有一份 [`workbuddy-global/SKILL.md`](workbuddy-global/SKILL.md), 是跨语言的行为约定: 版本以项目为准, 半角标点, 联网核对时效信息, 最小改动, 验证纪律. 它面向所有任务, 不属于 C++ 专用规则.
+第八个技能是 [`workbuddy-global/SKILL.md`](workbuddy-global/SKILL.md), 是跨语言的行为约定: 版本以项目为准, 半角标点, 联网核对时效信息, 最小改动, 验证纪律. 它面向所有任务, 不属于 C++ 专用规则.
 
 ## 规则怎么配合
 
@@ -125,9 +127,9 @@ SKILL/
 | --- | --- | --- |
 | `.clang-tidy` | 静态检查基线 | 与三份 clang-tidy 技能同源, 只启用 C++11 起都成立的检查 |
 | `.clangd` | clangd 语言服务 | 只指向 `build/compile_commands.json`, 标准, 宏和 include 路径都由构建决定 |
-| `CPPLINT.cfg` | cpplint 设置 | 列宽跟随 `.clang-format`, 关掉与注释标记和布局冲突的检查 |
+| `CPPLINT.cfg` | cpplint 设置 | 可选的 180 列检查, 关掉与注释标记和布局冲突的检查 |
 
-`.clang-tidy` 里没有 `-std=`. 命名规则直接写在 `CheckOptions`: 函数和方法 `snake_case`, 类型和枚举值 `PascalCase`, 常量 `k` 前缀, 私有成员尾随 `_`. 项目确定用 C++17 或 C++23 时, 只替换 `modernize-*` 那一段, 其余不用动. 它也强制大括号, 但 `WarningsAsErrors` 为空, 只报告不拦构建.
+`.clang-tidy` 里没有 `-std=`. 命名规则直接写在 `CheckOptions`: 函数和方法 `snake_case`, 类型和枚举值 `PascalCase`, 常量 `k` 前缀, 私有成员尾随 `_`. 项目确定用 C++17 或 C++23 时, 可选用对应技能中的完整配置. 需要执行本项目命名约定时, 另行合并根配置的命名检查和选项. 它也强制大括号, 但 `WarningsAsErrors` 为空, 只报告不拦构建.
 
 `.clang-tidy` 的 `FormatStyle: file` 会读取根目录的 `.clang-format`. 用之前确认这个文件存在, 没有时会退回 LLVM 默认风格.
 

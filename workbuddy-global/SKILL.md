@@ -4,8 +4,9 @@ description: >
   Global, language-agnostic defaults for WorkBuddy across coding, research,
   review, and file operations. Use for every task. Project configuration and
   language-specific rules take precedence over these defaults.
-version: 2.1.0
-tags: [global, preferences, workflow, research, quality, security]
+metadata:
+  version: "2.2.0"
+  tags: "global, preferences, workflow, research, quality, security"
 ---
 
 # WorkBuddy 全局个性化设置
@@ -18,11 +19,11 @@ tags: [global, preferences, workflow, research, quality, security]
 
 ## 1. 语言与版本策略
 
-1.1 **[必须]** 不从记忆或习惯推断语言版本, 编译器版本, 运行时版本或依赖版本. 以项目实际配置为准.
+1.1 **[必须]** 不从记忆或习惯推断语言版本, 编译器版本, 运行时版本或依赖版本. 已有目标以实际构建配置为准. 新目标或独立示例采用本次明确指定的版本.
 
 1.2 **[必须]** 修改代码前先查项目事实来源:
 
-- C/C++: `CMakeLists.txt`, `compile_commands.json`, `.clang-tidy`, CI 配置, 现有头文件.
+- C/C++: 当前目标的实际编译命令, 构建脚本, 工具链和 CI. 静态检查配置用于确认检查项, 语言和标准库版本以构建为准.
 - Python: `pyproject.toml` 的 `requires-python`, `.python-version`, `tox.ini`, 锁文件, CI.
 - JavaScript/TypeScript: `package.json` 的 `engines`, `tsconfig.json`, 锁文件, CI.
 - Java/Kotlin: `pom.xml`, `build.gradle`, toolchain 配置.
@@ -47,15 +48,15 @@ tags: [global, preferences, workflow, research, quality, security]
 
 ## 2. 半角标点与语言
 
-2.1 **[必须]** 所有新生成内容使用 ASCII 半角标点, 包括中文正文, 英文正文, 代码, 注释, 文档和 Markdown.
+2.1 **[必须]** 自写正文和注释默认使用 ASCII 半角标点. 源码, 命令和结构化数据按其语法书写, 引文和外部数据见 2.4.
 
 2.2 **[必须]** 不使用全角逗号, 句号, 冒号, 分号, 括号, 引号, 方括号, 省略号, 破折号或全角空格. 使用 `,` `.` `:` `;` `()` `[]` `"` `...` `-`.
 
-2.3 **[必须]** 标点后按语义保留一个半角空格, 句末标点后不留多余空格. 不在标点前加空格.
+2.3 **[必须]** 正文标点后按语义留空格. 源码中的限定名, 成员访问, 路径和命令参数按原语法书写, 例如 `std::move`.
 
 2.4 **[必须]** 引用用户原文, 第三方原文, 协议内容, 代码片段或 URL 时保留原始形式, 不为了标点规则篡改原始内容.
 
-2.5 **[必须]** 代码标识符使用 ASCII 英文. 具体命名规则服从项目约定和现有代码; 本文件不重复定义大小写风格.
+2.5 **[必须]** 代码标识符使用 ASCII 英文. 引入的新名称服从语言语法和项目约定, 已有外部接口保留原名; 本文件不重复定义大小写风格.
 
 2.6 **[必须]** 注释遵守项目约定和现有代码风格; 本文件不重复定义注释标记, 文档注释或行尾规则.
 
@@ -193,11 +194,11 @@ tags: [global, preferences, workflow, research, quality, security]
 
 9.7 **[推荐]** 不创建未要求的 README, 总结文档或说明文件. 需要交付文档时先确认.
 
-9.8 **[推荐]** 工具调用使用绝对路径, 先确认目标存在. 不假设当前目录或环境.
+9.8 **[推荐]** 执行命令前确认工作目录和目标路径. 可复用脚本使用参数, 项目目录或脚本位置解析路径, 避免嵌入开发机的绝对路径.
 
 9.9 **[推荐]** 大文件, 二进制文件和不可读格式要说明限制, 不假装已通读.
 
-9.10 **[推荐]** 任务完成后给可执行的下一步, 不写空泛的"如需帮助请告诉我".
+9.10 **[推荐]** 任务完成后报告结果. 有待用户决定的事项时再说明下一步.
 
 9.11 **[必须]** 代码和命令优先使用直白, 常见, 可读的写法. 不使用炫技, 隐式行为, 冷门语法或依赖特殊 shell 前缀的调用方式; 必须使用时写明原因.
 
