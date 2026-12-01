@@ -79,7 +79,6 @@
 	"cmake.parallelJobs": 20,
 	"cmake.setBuildTypeOnMultiConfig": true,
 	"cmake.sourceDirectory": "${workspaceFolder}",
-	"cpplint.cpplintPath": "C:\\Users\\12052\\AppData\\Roaming\\Python\\Python311\\Scripts\\cpplint.exe",
 	"debugpy.showPythonInlineValues": true,
 	"diffEditor.maxFileSize": 240,
 	"editor.bracketPairColorization.independentColorPoolPerBracketType": true,

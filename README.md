@@ -98,7 +98,6 @@ SKILL/
 ├── .clang-format
 ├── .clang-tidy
 ├── .clangd
-├── CPPLINT.cfg
 ├── .vscode/                     当前仓库的工作区配置
 ├── vscode_config_linux/          Linux 工作区配置模板
 ├── vscode_config_win/            Windows 工作区配置模板
@@ -131,20 +130,17 @@ SKILL/
 
 ## 配置文件
 
-仓库根目录放了四份工具配置, 内容和技能里的规则一致, 可以直接复制到 C++ 项目里用.
+仓库根目录放了三份工具配置, 内容和技能里的规则一致, 可以直接复制到 C++ 项目里用.
 
 | 文件 | 作用 | 要点 |
 | --- | --- | --- |
 | `.clang-format` | 项目代码格式 | 控制头文件分类与排序, 缩进和换行 |
 | `.clang-tidy` | 默认静态检查配置 | 逐字同步自 C++11 技能的 YAML 配置块 |
 | `.clangd` | clangd 语言服务 | 只指向 `build/compile_commands.json`, 标准, 宏和 include 路径都由构建决定 |
-| `CPPLINT.cfg` | cpplint 设置 | 可选的 180 列检查, 关掉与注释标记和布局冲突的检查 |
 
 根目录 `.clang-tidy` 使用 C++11 技能基线. 实际语言标准由目标编译命令指定. C++17 和 C++23 项目可直接选用相应技能中的完整配置. 文件和标识符命名由项目命名规范管理.
 
 `.clang-tidy` 的 `FormatStyle: file` 会读取根目录的 `.clang-format`. 用之前确认这个文件存在, 没有时会退回 LLVM 默认风格.
-
-`CPPLINT.cfg` 故意关掉了 `whitespace/comments` 和几条布局检查. `//*`, `//~` 这类标记会被 cpplint 判成注释缺空格, 而缩进和大括号换行由 `.clang-format` 统一管, 不该让 linter 再判一遍.
 
 `HeaderFilterRegex` 默认只覆盖 `src`, `include`, `tests`. 项目目录结构不同时按实际路径改, 否则头文件不会被检查.
 
