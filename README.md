@@ -36,25 +36,29 @@ AI 写 C++ 的问题不是不会写, 而是每次写的都不一样: 这个文�
 
 ## 快速开始
 
-把需要的技能目录复制到 WorkBuddy 的用户级技能目录.
+在仓库根目录运行以下命令, 将 8 个技能复制到 Codex 的用户级技能目录. 默认位置是 `~/.codex/skills`. 设置了 `CODEX_HOME` 时使用该目录下的 `skills`.
 
 > 环境要求: clang-tidy 18+, C++23 配置需要 20+; 附带的模板和构建脚本需要 CMake 3.13+, 实际项目还须满足所选语言标准的工具链要求.
 
 Windows (PowerShell):
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.workbuddy\skills" | Out-Null
-Copy-Item -Recurse ".\cpp-style-guide", ".\naming-conventions", ".\comment-conventions" "$env:USERPROFILE\.workbuddy\skills\"
+$codexDir = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
+$dest = Join-Path $codexDir 'skills'
+New-Item -ItemType Directory -Force $dest | Out-Null
+$skills = 'cpp-style-guide', 'naming-conventions', 'comment-conventions', 'clang-tidy-cpp11', 'clang-tidy-cpp17', 'clang-tidy-cpp23', 'cmake-modern', 'codex-global'
+Copy-Item -Path $skills -Destination $dest -Recurse -Force
 ```
 
 macOS / Linux:
 
 ```bash
-mkdir -p ~/.workbuddy/skills
-cp -r cpp-style-guide naming-conventions comment-conventions ~/.workbuddy/skills/
+dest="${CODEX_HOME:-$HOME/.codex}/skills"
+mkdir -p "$dest"
+cp -R cpp-style-guide naming-conventions comment-conventions clang-tidy-cpp11 clang-tidy-cpp17 clang-tidy-cpp23 cmake-modern codex-global "$dest/"
 ```
 
-装完重启会话, 技能按各自 `description` 里的场景自动匹配. 也可以直接点名使用, 例如"按 cpp-style-guide 检查这段代码".
+在新的 Codex 会话中, 技能按各自 `description` 里的场景自动匹配. 也可以直接点名使用, 例如"按 cpp-style-guide 检查这段代码".
 
 只想用静态检查的话, 装一个 `clang-tidy-cpp17` 就够了, 它自己带完整配置, 不依赖 `cpp-style-guide`.
 
@@ -70,7 +74,7 @@ cp -r cpp-style-guide naming-conventions comment-conventions ~/.workbuddy/skills
 | [`clang-tidy-cpp23`](clang-tidy-cpp23/SKILL.md) | C++23 的 `.clang-tidy` 基线, 不假设 C++26 | 新项目, 新工具链 |
 | [`cmake-modern`](cmake-modern/SKILL.md) | CMake 写法, 源文件自动发现, `compile_commands.json`, 构建脚本 | 新建或整理构建系统 |
 
-第八个技能是 [`workbuddy-global/SKILL.md`](workbuddy-global/SKILL.md), 是跨语言的行为约定: 版本以项目为准, 半角标点, 联网核对时效信息, 最小改动, 验证纪律. 它面向所有任务, 不属于 C++ 专用规则.
+第八个技能是 [`codex-global/SKILL.md`](codex-global/SKILL.md), 是跨语言的行为约定: 版本以项目为准, 半角标点, 联网核对时效信息, 最小改动, 验证纪律. 它面向所有任务, 不属于 C++ 专用规则.
 
 ## 规则怎么配合
 
@@ -94,7 +98,7 @@ SKILL/
 ├── .clang-tidy
 ├── .clangd
 ├── CPPLINT.cfg
-├── workbuddy-global/
+├── codex-global/
 │   └── SKILL.md
 ├── cpp-style-guide/
 │   └── SKILL.md

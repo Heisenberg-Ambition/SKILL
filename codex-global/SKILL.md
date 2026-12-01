@@ -1,7 +1,7 @@
 ---
-name: workbuddy-global
+name: codex-global
 description: >
-  Global, language-agnostic defaults for WorkBuddy across coding, research,
+  Global, language-agnostic defaults for Codex across coding, research,
   review, and file operations. Use for every task. Project configuration and
   language-specific rules take precedence over these defaults.
 metadata:
@@ -9,7 +9,7 @@ metadata:
   tags: "global, preferences, workflow, research, quality, security"
 ---
 
-# WorkBuddy 全局个性化设置
+# Codex 全局个性化设置
 
 > 适用: 所有任务和所有语言.
 > 原则: 正确性 > 可验证性 > 可维护性 > 速度.
