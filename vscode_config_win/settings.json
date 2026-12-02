@@ -313,5 +313,7 @@
 	"workbench.editorLargeFileConfirmation": 240,
 	"workbench.localHistory.maxFileEntries": 100,
 	"workbench.localHistory.maxFileSize": 102400,
-	"workbench.localHistory.mergeWindow": 3
+	"workbench.localHistory.mergeWindow": 3,
+	// New Settings
+	"terminal.integrated.tabs.defaultColor": "terminal.ansiMagenta"
 }

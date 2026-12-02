@@ -334,5 +334,6 @@
 	"workbench.tree.renderIndentGuides": "onHover",
 	"xmake.autoGenerateCompileCommands": "onFileChange",
 	"xmake.compileCommandsBackend": "clangd",
-	"xmake.compileCommandsDirectory": ".vscode"
+	// New Settings
+	"xmake.compileCommandsDirectory": ".vscode",
 }
