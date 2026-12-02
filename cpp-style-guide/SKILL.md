@@ -1,7 +1,7 @@
 ---
 name: cpp-style-guide
 description: >
-  Generate, modify, refactor, and review C++ code with a consistent,
+  For WorkBuddy: Generate, modify, refactor, and review C++ code with a consistent,
   project-aware style. Use for C++ implementation, API design, ownership,
   concurrency, comments, formatting, and Google C++ Style questions.
   Use the C++ standard specified for the target or the current task.

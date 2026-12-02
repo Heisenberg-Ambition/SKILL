@@ -1,7 +1,7 @@
 ---
 name: naming-conventions
 description: >
-  Define and apply consistent names for files, types, variables, functions,
+  For WorkBuddy: Define and apply consistent names for files, types, variables, functions,
   constants, tests, and modules across C++, Python, shell, PowerShell,
   JavaScript/TypeScript, C#, Java, Go, and Rust. Use when naming new code,
   reviewing identifiers, or renaming symbols and files. Project conventions and

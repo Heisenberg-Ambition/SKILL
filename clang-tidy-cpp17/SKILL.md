@@ -1,7 +1,7 @@
 ---
 name: clang-tidy-cpp17
 description: >
-  Write and review C++17 code under the project's C++ style guide. Use for
+  For WorkBuddy: Write and review C++17 code under the project's C++ style guide. Use for
   C++17 implementation, standard-compatible alternatives, and configuring
   or interpreting clang-tidy for a target built in C++17 mode.
 metadata:

@@ -1,13 +1,13 @@
 ---
-name: codex-global
+name: workbuddy-global
 description: >
-  Apply the user's default preferences for communication, research, code changes,
-  C++ review, WSL workflows, and Git commit messages across Codex projects.
+  For WorkBuddy: Apply the user's default preferences for communication, research, code changes,
+  C++ review, WSL workflows, and Git commit messages across WorkBuddy projects.
 metadata:
   version: "3.0.0"
 ---
 
-# Codex 全局约定
+# WorkBuddy 全局约定
 
 ## 沟通
 

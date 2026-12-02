@@ -1,7 +1,7 @@
 ---
 name: cmake-modern
 description: >
-  Generate or update target-based CMake projects, discover sources by directory
+  For WorkBuddy: Generate or update target-based CMake projects, discover sources by directory
   and extension, and write short build.sh and run.sh scripts. Use for C or C++
   targets, compile_commands.json, or a matching Windows build.ps1.
 metadata:

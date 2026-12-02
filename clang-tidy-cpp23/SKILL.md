@@ -1,7 +1,7 @@
 ---
 name: clang-tidy-cpp23
 description: >
-  Write and review C++23 code under the project's C++ style guide. Use for
+  For WorkBuddy: Write and review C++23 code under the project's C++ style guide. Use for
   C++23 implementation, standard-compatible alternatives, and configuring
   or interpreting clang-tidy for a target built in C++23 mode.
 metadata:

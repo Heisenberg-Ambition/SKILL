@@ -1,7 +1,7 @@
 ---
 name: clang-tidy-cpp11
 description: >
-  Write and review C++11 code under the project's C++ style guide. Use for
+  For WorkBuddy: Write and review C++11 code under the project's C++ style guide. Use for
   C++11 implementation, standard-compatible alternatives, and configuring
   or interpreting clang-tidy for a target built in C++11 mode.
 metadata:

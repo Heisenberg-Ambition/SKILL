@@ -1,7 +1,7 @@
 ---
 name: comment-conventions
 description: >
-  Write, review, and place code comments across C, C++, Python, Lua, shell,
+  For WorkBuddy: Write, review, and place code comments across C, C++, Python, Lua, shell,
   PowerShell, JavaScript/TypeScript, C#, Java, Go, and Rust. Use when adding
   file headers, explanations, category markers, TODOs, or API documentation
   comments. Prefer a few high-value comments over line-by-line narration.
